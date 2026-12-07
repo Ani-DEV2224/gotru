@@ -1,0 +1,69 @@
+:root {
+  /* Brand */
+  --brand-blue: #2563eb;
+  --brand-cyan: #38bdf8;
+
+  /* Dashboard */
+  --color-background: #080d15;
+  --color-background-deep: #050910;
+
+  --color-surface: #101720;
+  --color-surface-raised: #151e29;
+  --color-surface-hover: #1b2634;
+
+  --color-border: #27313d;
+  --color-border-subtle: #1d2835;
+
+  --color-primary: #ff7a18;
+  --color-primary-hover: #ff923f;
+  --color-secondary: #35d8f5;
+
+  --color-text: #f5f7fa;
+  --color-text-secondary: #94a3b8;
+  --color-text-muted: #64748b;
+
+  --color-success: #84cc16;
+  --color-warning: #eab308;
+  --color-danger: #ef4444;
+  --color-analytics: #a78bfa;
+
+  /* Weather risk */
+  --risk-low: #84cc16;
+  --risk-moderate: #eab308;
+  --risk-high: #ff7a18;
+  --risk-severe: #ef4444;
+  --risk-no-travel: #a855f7;
+  --risk-unknown: #64748b;
+
+  /* Typography */
+  --font-body: "Inter", Arial, sans-serif;
+  --font-heading: "Manrope", Arial, sans-serif;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 999px;
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-base: 250ms ease;
+  --transition-slow: 400ms ease;
+
+  /* Shadows */
+  --shadow-panel: 0 8px 24px rgba(0, 0, 0, 0.18);
+  --glow-orange: 0 0 24px rgba(255, 122, 24, 0.18);
+  --glow-cyan: 0 0 24px rgba(53, 216, 245, 0.18);
+
+  color-scheme: dark;
+}

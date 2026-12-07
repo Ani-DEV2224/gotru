@@ -1,0 +1,66 @@
+
+# ==========================
+# Environment variables
+# ==========================
+
+.env
+.env.*
+!.env.example
+
+# ==========================
+# Python
+# ==========================
+
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.sqlite3-journal
+
+# ==========================
+# Backend testing
+# ==========================
+
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# ==========================
+# Node.js and frontend
+# ==========================
+
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# ==========================
+# Django generated files
+# ==========================
+
+staticfiles/
+media/
+
+# ==========================
+# Deployment
+# ==========================
+
+.vercel/
+
+# ==========================
+# Editors and operating systems
+# ==========================
+
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ==========================
+# Logs
+# ==========================
+
+*.log
