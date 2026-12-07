@@ -251,3 +251,14 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
 
     SECURE_CONTENT_TYPE_NOSNIFF = True
+
+# GOtru HSTS configuration
+SECURE_HSTS_SECONDS = (
+    int(os.getenv("DJANGO_HSTS_SECONDS", "0"))
+    if not DEBUG
+    else 0
+)
+
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+SECURE_HSTS_PRELOAD = False
+
