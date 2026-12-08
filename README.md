@@ -25,7 +25,11 @@ estimated arrival times and journey duration.
 - Weather risk visualization
 - 48-hour forecast timeline
 - Responsive desktop and mobile dashboard
-- Expandable mobile map
+- Full-screen map on desktop and mobile
+- Global location search and map coverage (routing depends on provider coverage)
+- Automatic journey history after successful analysis
+- Dedicated desktop and mobile History navigation
+- Revocable, read-only sharing of current and previous journey plans
 
 ## Technology Stack
 
@@ -113,6 +117,10 @@ Open http://localhost:5173.
 | GET | /api/v1/locations/search/ | Location search |
 | POST | /api/v1/routes/analyze/ | Route analysis |
 | POST | /api/v1/weather/heatmap/ | Forecast visualization |
+| GET, POST | /api/v1/journeys/ | Private journey history and creation |
+| DELETE | /api/v1/journeys/{id}/ | Delete an owned journey |
+| POST, DELETE | /api/v1/journeys/{id}/share/ | Create or revoke a share link |
+| GET | /api/v1/shared-journey/ | Read-only shared journey |
 
 ## Risk Assessment
 
@@ -152,9 +160,11 @@ Frontend:
     cd frontend
     npm run verify
 
-The latest recorded full local regression baseline is 228 backend tests
-and 36 frontend tests (264 total). Backend application source coverage
-was 89%. GitHub Actions also passed for commit `ebb9922`.
+The recorded local regression baseline for Journey Vault is 248 backend tests
+(including 20 Journey Vault tests) and 37 frontend tests (285 total).
+Lint, type checking and the production frontend build also passed locally.
+The frontend suite includes the full-screen map regression test; automatic
+saving and the complete sharing workflow still require browser acceptance testing.
 
 [Continuous integration](https://github.com/Ani-DEV2224/gotru/actions)
 
@@ -177,6 +187,8 @@ engine loaded separately.
 - Endpoint-specific API throttling
 - Provider timeout and error handling
 - No API credentials committed to version control
+- Random browser-local owner credential and separate share credential, stored as hashes on the backend
+- Seven-day read-only sharing links; regeneration, revocation and deletion invalidate access
 
 ## Deployment
 
@@ -196,12 +208,23 @@ accessibility and the full hosted journey analysis still require verification.
 The local setup above is available as a reproducible fallback.
 
 Production uses `GOTRU_USE_NEON=True` and a private `DATABASE_URL_UNPOOLED`
-on Render. Set `VITE_API_BASE_URL` to the Render API base URL on Vercel,
-and restrict Django allowed hosts and CORS to the actual deployed hosts.
+on Render. Set `VITE_API_BASE_URL=/api/v1` on Vercel; the explicit rewrites in
+`frontend/vercel.json` proxy API requests to Render. Restrict Django allowed
+hosts and CORS to the actual deployed hosts.
 Never expose database credentials or provider API keys in frontend variables.
 
 ## Limitations
 
+- Journey history retains submitted plan details, not live GPS positions,
+  route geometry or historical weather snapshots. Persistent provider-derived
+  route and weather data require separate licensing review.
+- History ownership is browser-local, not account-based; clearing site storage
+  can remove access. Each owner can retain up to 100 plans.
+- Automatic saving attempts persistence after analysis. A failed save is
+  reported; automatic retry and server-side idempotency are not implemented.
+- Anyone possessing a valid sharing link can read the saved plan until expiry
+  or revocation. SMS and WhatsApp open the user's messaging app rather than
+  sending messages automatically. External sharing requires a reachable public URL.
 - Live truck routing requires valid TomTom credentials.
 - Alternative route availability depends on the provider.
 - Weather forecasts are estimates and may change.
@@ -222,8 +245,13 @@ Never expose database credentials or provider API keys in frontend variables.
    risk, ETA and the recommended route's explanation.
 4. Select a route and inspect checkpoints on the geographic map.
 5. Move the weather timeline from +0h to +48h, and toggle its playback
-   and visibility. On mobile, expand the map to inspect the same controls.
-6. Review the [risk methodology](docs/risk-methodology.md) and the dedicated
+   and visibility. Expand the map on desktop or mobile to inspect the same controls.
+6. After successful analysis, confirm automatic saving; open History from the
+   desktop sidebar or mobile bottom bar. Return to Plan and check that analysis remains available.
+7. Select Share current journey, generate a read-only link, and open it in a
+   separate browser session. Confirm that the recipient cannot edit or delete
+   the plan. Revoke the link in History and verify that it is unavailable.
+8. Review the [risk methodology](docs/risk-methodology.md) and the dedicated
    [recommendation tests](backend/route_planner/tests/test_recommendation.py).
 
 Live results depend on current forecasts and provider availability. The
