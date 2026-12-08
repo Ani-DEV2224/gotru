@@ -1,3 +1,5 @@
+import uuid
+
 from django.db import models
 
 
@@ -40,3 +42,22 @@ class MonthlyAPIUsage(models.Model):
             f"{self.month:%Y-%m} | "
             f"{self.request_count} requests"
         )
+
+
+class JourneyPlan(models.Model):
+    """Private, user-entered journey details, not provider route data."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    owner_digest = models.CharField(max_length=64, db_index=True)
+    origin = models.CharField(max_length=200)
+    destination = models.CharField(max_length=200)
+    departure_time = models.DateTimeField()
+    load_weight_lb = models.FloatField()
+    checkpoint_interval_miles = models.PositiveSmallIntegerField()
+    notes = models.CharField(max_length=1000, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    share_digest = models.CharField(max_length=64, unique=True, null=True, blank=True)
+    share_expires_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
