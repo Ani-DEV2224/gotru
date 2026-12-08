@@ -152,8 +152,11 @@ Frontend:
     cd frontend
     npm run verify
 
-The previous verified baseline consists of 191 backend
-tests and 23 frontend tests.
+The latest recorded full local regression baseline is 228 backend tests
+and 36 frontend tests (264 total). Backend application source coverage
+was 89%. GitHub Actions also passed for commit `ebb9922`.
+
+[Continuous integration](https://github.com/Ani-DEV2224/gotru/actions)
 
 GitHub Actions is configured to verify both applications.
 
@@ -182,7 +185,20 @@ for Render and Vercel.
 
 Live geocoding, truck routing, checkpoint generation and weather-aware journey analysis have been verified locally.
 
-Public deployment is pending.
+| Component | Deployment |
+|-----------|------------|
+| Frontend | [GOtru on Vercel](https://gotru.vercel.app) |
+| Backend | [Render health endpoint](https://gotru-backend.onrender.com/api/v1/health/) |
+| Database | Neon PostgreSQL (production); SQLite (default local development) |
+
+The hosting platforms report successful deployments. Public network
+accessibility and the full hosted journey analysis still require verification.
+The local setup above is available as a reproducible fallback.
+
+Production uses `GOTRU_USE_NEON=True` and a private `DATABASE_URL_UNPOOLED`
+on Render. Set `VITE_API_BASE_URL` to the Render API base URL on Vercel,
+and restrict Django allowed hosts and CORS to the actual deployed hosts.
+Never expose database credentials or provider API keys in frontend variables.
 
 ## Limitations
 
@@ -190,10 +206,30 @@ Public deployment is pending.
 - Alternative route availability depends on the provider.
 - Weather forecasts are estimates and may change.
 - Weather risk is evaluated at sampled checkpoints.
+- The heatmap is a sampled, smoothed corridor visualization, not a continuous weather field. Point markers show the actual classified forecast values.
+- Forecast requests are bounded and cached; monthly outbound routing and geocoding request budgets are tracked in the database. The legacy `HERE_*_MONTHLY_LIMIT` setting names currently govern TomTom usage.
 - Local-memory caching and throttling are intended
   for assessment-scale usage.
 - GOtru is a decision-support application, not a
   guarantee of road safety.
+
+## Reviewer walkthrough
+
+1. Enter Chicago, Illinois and Detroit, Michigan, a departure time within
+   the forecast horizon, and a 35,000 lb load.
+2. Choose the 25-mile checkpoint interval and analyze the journey.
+3. Compare all available alternative routes, exposure mileage, average
+   risk, ETA and the recommended route's explanation.
+4. Select a route and inspect checkpoints on the geographic map.
+5. Move the weather timeline from +0h to +48h, and toggle its playback
+   and visibility. On mobile, expand the map to inspect the same controls.
+6. Review the [risk methodology](docs/risk-methodology.md) and the dedicated
+   [recommendation tests](backend/route_planner/tests/test_recommendation.py).
+
+Live results depend on current forecasts and provider availability. The
+example is a reproducible input, not a promise of three routes or a
+particular risk level. If weather data is missing or No Travel conditions
+are present, GOtru does not recommend the affected route.
 
 ## Developer
 
