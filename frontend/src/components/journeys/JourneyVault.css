@@ -293,3 +293,295 @@
   font-size: 11px;
   font-weight: 700;
 }
+
+/* Dedicated planner and history workspaces */
+
+.planner-workspace {
+  display: contents;
+}
+
+.planner-workspace[hidden] {
+  display: none !important;
+}
+
+/* Desktop navigation */
+
+.navigation-rail button.vault-rail-item {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 68px;
+  height: 65px;
+  min-height: 65px;
+  padding: 8px 4px;
+  margin: 3px auto;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  background: transparent;
+  color: #94a3b8;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
+}
+
+.navigation-rail button.vault-rail-item span {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.navigation-rail button.vault-rail-item:hover {
+  color: #35d8f5;
+  background: #35d8f50a;
+}
+
+.navigation-rail button.vault-rail-item.active {
+  color: #35d8f5;
+  background: linear-gradient(
+    135deg,
+    #35d8f520,
+    #35d8f507
+  );
+  border-color: #35d8f535;
+}
+
+.navigation-rail button.vault-rail-item:focus-visible {
+  outline: 2px solid #35d8f5;
+  outline-offset: 3px;
+}
+
+/* History workspace */
+
+.vault-workspace {
+  min-width: 0;
+  width: 100%;
+  min-height: 65vh;
+}
+
+.vault-page-heading {
+  margin-bottom: 24px;
+}
+
+.vault-page-heading h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+  font-size: clamp(26px, 3vw, 36px);
+}
+
+.vault-page-heading h1 svg {
+  color: #35d8f5;
+}
+
+.vault-page-heading > p:last-child {
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.vault-statistics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.vault-statistics small {
+  display: block;
+  margin-bottom: 8px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.vault-statistics strong {
+  display: block;
+  color: #35d8f5;
+  font-size: 28px;
+}
+
+.vault-route-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.vault-route-title svg {
+  color: #35d8f5;
+  flex-shrink: 0;
+}
+
+.vault-empty {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 48px 20px;
+  text-align: center;
+}
+
+.vault-empty svg {
+  color: #35d8f5;
+}
+
+.vault-empty p {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+/* Current journey sharing */
+
+.current-journey-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 15px 18px;
+  margin: 0 0 16px;
+  border: 1px solid #35d8f530;
+  border-radius: 12px;
+  background: linear-gradient(
+    135deg,
+    #35d8f50b,
+    #101720
+  );
+}
+
+.current-journey-actions strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+
+.vault-button.current-share-button {
+  color: #35d8f5;
+  border-color: #35d8f550;
+  background: #35d8f512;
+}
+
+/* Sharing dialog */
+
+dialog.vault-share-dialog {
+  width: min(520px, calc(100% - 28px));
+  max-height: 90dvh;
+  margin: auto;
+  padding: 24px;
+  overflow-y: auto;
+  border: 1px solid #39556b;
+  border-radius: 20px;
+  color: #f5f7fa;
+  background: linear-gradient(145deg, #1a2b3b, #101720);
+  box-shadow: 0 24px 80px #0009;
+}
+
+.vault-share-dialog::backdrop {
+  background: #03060bcc;
+  backdrop-filter: blur(7px);
+}
+
+.vault-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.vault-dialog-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+}
+
+.vault-dialog-header h2 svg {
+  color: #35d8f5;
+}
+
+.vault-share-dialog > p {
+  margin: 12px 0;
+}
+
+.vault-share-dialog input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #354859;
+  border-radius: 9px;
+  background: #080f18;
+  color: #f5f7fa;
+  font: inherit;
+  font-size: 13px;
+}
+
+.vault-share-dialog label {
+  display: block;
+  margin-top: 20px;
+  color: #b8c6d6;
+  font-size: 13px;
+}
+
+.vault-sharing-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 16px 0;
+}
+
+/* Mobile navigation */
+
+@media (max-width: 720px) {
+  nav.mobile-navigation {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding-left: 5px;
+    padding-right: 5px;
+    gap: 0;
+  }
+
+  nav.mobile-navigation button {
+    padding-left: 2px;
+    padding-right: 2px;
+    font-size: 10px;
+  }
+
+  .vault-workspace {
+    order: 0;
+    padding-bottom: 15px;
+  }
+
+  .vault-page-heading h1 {
+    font-size: 27px;
+  }
+
+  .vault-statistics {
+    gap: 10px;
+  }
+
+  .current-journey-actions {
+    order: 2;
+    margin: 0;
+  }
+
+  .current-journey-actions .current-share-button {
+    width: 100%;
+  }
+
+  dialog.vault-share-dialog {
+    padding: 18px;
+    border-radius: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navigation-rail button.vault-rail-item {
+    transition: none;
+  }
+}

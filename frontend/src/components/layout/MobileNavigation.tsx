@@ -1,61 +1,35 @@
-import { useState } from "react";
-
-import {
+﻿import {
   Navigation,
   Map,
   Route,
   ShieldCheck,
+  History,
 } from "lucide-react";
 
+export type NavigationSection =
+  | "plan"
+  | "map"
+  | "routes"
+  | "risk"
+  | "history";
+
+interface Props {
+  active: NavigationSection;
+  onNavigate: (section: NavigationSection) => void;
+}
+
 const sections = [
-  {
-    id: "plan",
-    label: "Plan",
-    selector: ".trip-planner",
-    icon: Navigation,
-  },
-  {
-    id: "map",
-    label: "Map",
-    selector: ".map-panel",
-    icon: Map,
-  },
-  {
-    id: "routes",
-    label: "Routes",
-    selector: "#mobile-route-comparison",
-    icon: Route,
-  },
-  {
-    id: "risk",
-    label: "Risk",
-    selector: ".intelligence-column",
-    icon: ShieldCheck,
-  },
-];
+  { id: "plan", label: "Plan", icon: Navigation },
+  { id: "map", label: "Map", icon: Map },
+  { id: "routes", label: "Routes", icon: Route },
+  { id: "risk", label: "Risk", icon: ShieldCheck },
+  { id: "history", label: "History", icon: History },
+] as const;
 
-export function MobileNavigation() {
-  const [active, setActive] = useState("plan");
-
-  function navigate(id: string, selector: string) {
-    const section = document.querySelector(selector);
-
-    if (!section) {
-      return;
-    }
-
-    setActive(id);
-
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    section.scrollIntoView({
-      behavior: reducedMotion ? "instant" : "smooth",
-      block: "start",
-    });
-  }
-
+export function MobileNavigation({
+  active,
+  onNavigate,
+}: Props) {
   return (
     <nav
       className="mobile-navigation"
@@ -69,12 +43,8 @@ export function MobileNavigation() {
             key={section.id}
             type="button"
             aria-pressed={active === section.id}
-            className={
-              active === section.id ? "active" : ""
-            }
-            onClick={() =>
-              navigate(section.id, section.selector)
-            }
+            className={active === section.id ? "active" : ""}
+            onClick={() => onNavigate(section.id)}
           >
             <span className="mobile-nav-icon">
               <Icon size={21} strokeWidth={1.8} />
