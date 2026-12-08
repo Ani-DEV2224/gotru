@@ -29,7 +29,7 @@ export function IntroScreen({
   useEffect(() => {
     const timer = window.setTimeout(
       onComplete,
-      reducedMotion ? 250 : 2600,
+      reducedMotion ? 1200 : 4000,
     );
 
     return () => window.clearTimeout(timer);
@@ -70,39 +70,38 @@ export function IntroScreen({
           <Brand />
         )}
 
-        <motion.p
+        <motion.h1
           className="intro-tagline"
-          initial={{ opacity: 0 }}
+          style={{
+            color: "#F5F7FA",
+            fontSize: "clamp(19px, 4.5vw, 26px)",
+            fontWeight: 700,
+            letterSpacing: "-0.025em",
+            lineHeight: 1.3,
+            marginTop: 20,
+          }}
+          initial={{ opacity: reducedMotion ? 1 : 0 }}
           animate={{ opacity: 1 }}
           transition={{
-            delay: reducedMotion ? 0 : 0.5,
+            delay: reducedMotion ? 0 : 0.45,
+            duration: reducedMotion ? 0 : 0.8,
+          }}
+        >
+          Weather-Aware Truck Routing
+        </motion.h1>
+
+        <motion.p
+          className="intro-tagline"
+          initial={{ opacity: reducedMotion ? 1 : 0 }}
+          animate={{ opacity: 1 }}
+          transition={{
+            delay: reducedMotion ? 0 : 0.8,
+            duration: reducedMotion ? 0 : 0.8,
           }}
         >
           Smarter routes. Safer journeys.
         </motion.p>
-
-        <div className="intro-loading-track">
-          <motion.div
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{
-              duration: reducedMotion ? 0 : 2.3,
-              ease: "easeInOut",
-            }}
-          />
-        </div>
-
-        <p className="intro-caption">
-          WEATHER-AWARE ROUTE INTELLIGENCE
-        </p>
       </motion.div>
-
-      <button
-        className="intro-skip"
-        onClick={onComplete}
-      >
-        Skip introduction
-      </button>
     </motion.main>
   );
 }
