@@ -5,12 +5,20 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/api/v1/:path*",
-      "destination": "https://gotru-backend.onrender.com/api/v1/:path*"
+      "source": "/api/v1/health",
+      "destination": "https://gotru-backend.onrender.com/api/v1/health/"
     },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/api/v1/locations/search",
+      "destination": "https://gotru-backend.onrender.com/api/v1/locations/search/"
+    },
+    {
+      "source": "/api/v1/routes/analyze",
+      "destination": "https://gotru-backend.onrender.com/api/v1/routes/analyze/"
+    },
+    {
+      "source": "/api/v1/weather/heatmap",
+      "destination": "https://gotru-backend.onrender.com/api/v1/weather/heatmap/"
     }
   ],
   "headers": [
