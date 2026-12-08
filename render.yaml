@@ -1,7 +1,8 @@
-services:
+﻿services:
   - type: web
     name: gotru-api
     runtime: python
+    plan: free
     rootDir: backend
 
     buildCommand: >-
@@ -53,3 +54,11 @@ services:
 
       - key: CACHE_TIMEOUT_SECONDS
         value: "300"
+
+      - key: GOTRU_USE_NEON
+        value: "True"
+
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
+
+

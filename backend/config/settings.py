@@ -290,3 +290,44 @@ TOMTOM_ROUTING_URL = os.getenv(
     "https://api.tomtom.com/routing/1/calculateRoute",
 )
 
+
+# GOtru Neon database configuration
+
+GOTRU_USE_NEON = (
+    os.getenv("GOTRU_USE_NEON", "False").lower() == "true"
+)
+
+if GOTRU_USE_NEON:
+    import dj_database_url
+
+    load_dotenv(BASE_DIR.parent / ".env.local")
+
+    database_url = (
+        os.getenv("DATABASE_URL_UNPOOLED")
+        or os.getenv("DATABASE_URL")
+        or ""
+    ).strip()
+
+    if not database_url:
+        raise RuntimeError(
+            "Neon database connection is missing."
+        )
+
+    database_config = dj_database_url.parse(
+        database_url,
+        conn_max_age=60,
+        conn_health_checks=True,
+        ssl_require=True,
+    )
+
+    if database_config["ENGINE"] != "django.db.backends.postgresql":
+        raise RuntimeError(
+            "GOtru requires a PostgreSQL database."
+        )
+
+    database_config.setdefault("OPTIONS", {})[
+        "connect_timeout"
+    ] = 15
+
+    DATABASES["default"] = database_config
+
