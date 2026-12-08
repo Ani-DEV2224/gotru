@@ -1,4 +1,6 @@
-﻿import { JourneyAlerts } from "../components/weather/JourneyAlerts";
+import type { JourneyInput } from "../services/journeys";
+import { JourneyVault } from "../components/journeys/JourneyVault";
+import { JourneyAlerts } from "../components/weather/JourneyAlerts";
 import { MobileHeader } from "../components/layout/MobileHeader";
 import { MobileNavigation } from "../components/layout/MobileNavigation";
 
@@ -7,6 +9,7 @@ import { useTripAnalysis } from "../hooks/useTripAnalysis";
 
 import {
   Clock3,
+  History,
   MapPin,
   Navigation,
   Route,
@@ -40,6 +43,10 @@ export function Dashboard() {
 
   const trip = useTripAnalysis();
 
+  const [vaultOpen, setVaultOpen] = useState(false);
+
+
+
   const handleRouteSelect = useCallback((id: string) => {
     setFocusedCheckpoint(null);
     setSelectedRouteId(id);
@@ -47,12 +54,15 @@ export function Dashboard() {
 
   const analysis = trip.analysis;
 
-  function handleTripSubmit(request: TripRequest) {
+  function handleTripSubmit(
+    request: TripRequest,
+    journey: JourneyInput,
+  ) {
     setFocusedCheckpoint(null);
     setMapRevision((current) => current + 1);
     setSelectedRouteId(null);
     trip.reset();
-    trip.submitTrip(request);
+    trip.submitTrip(request, journey);
   }
 
   const routes = analysis?.routes ?? [];
@@ -90,6 +100,20 @@ export function Dashboard() {
           <Navigation size={21} />
         </div>
 
+        <button
+          type="button"
+          className="rail-item"
+          title="Journey Vault"
+          aria-label="Open journey history"
+          onClick={() => {
+            setVaultOpen(true);
+            document.getElementById("journey-vault")
+              ?.scrollIntoView({ behavior: "smooth" });
+          }}
+        >
+          <History size={21} />
+        </button>
+
         <div className="rail-bottom">
           <ShieldCheck size={20} />
         </div>
@@ -109,6 +133,14 @@ export function Dashboard() {
             Smarter routes. Safer journeys.
           </p>
         </div>
+
+        <JourneyVault
+          saveStatus={trip.saveStatus}
+          saveError={trip.saveError}
+          currentJourneyId={trip.savedJourneyId}
+          open={vaultOpen}
+          onOpenChange={setVaultOpen}
+        />
 
         <section
           className="metrics-grid"
@@ -192,7 +224,7 @@ export function Dashboard() {
         <div className="dashboard-grid">
           <div className="planner-column">
             <TripPlanner
-              loading={trip.loading}
+              loading={trip.loading || trip.saveStatus === "pending"}
               error={trip.error}
               onSubmit={handleTripSubmit}
             />

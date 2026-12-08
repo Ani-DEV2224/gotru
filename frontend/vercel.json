@@ -19,6 +19,22 @@
     {
       "source": "/api/v1/weather/heatmap",
       "destination": "https://gotru-backend.onrender.com/api/v1/weather/heatmap/"
+    },
+    {
+      "source": "/api/v1/journeys",
+      "destination": "https://gotru-backend.onrender.com/api/v1/journeys/"
+    },
+    {
+      "source": "/api/v1/journeys/:id",
+      "destination": "https://gotru-backend.onrender.com/api/v1/journeys/:id/"
+    },
+    {
+      "source": "/api/v1/journeys/:id/share",
+      "destination": "https://gotru-backend.onrender.com/api/v1/journeys/:id/share/"
+    },
+    {
+      "source": "/api/v1/shared-journey",
+      "destination": "https://gotru-backend.onrender.com/api/v1/shared-journey/"
     }
   ],
   "headers": [

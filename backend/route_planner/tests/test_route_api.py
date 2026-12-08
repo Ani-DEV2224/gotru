@@ -35,8 +35,8 @@ def test_location_endpoint_rejects_short_query():
     assert response.status_code == 400
 
 
-def test_location_endpoint_without_here_key(settings):
-    settings.HERE_API_KEY = ""
+def test_location_endpoint_without_tomtom_key(settings):
+    settings.TOMTOM_API_KEY = ""
 
     cache.clear()
 
@@ -48,8 +48,8 @@ def test_location_endpoint_without_here_key(settings):
     assert response.status_code == 503
 
 
-def test_route_endpoint_without_here_key(settings):
-    settings.HERE_API_KEY = ""
+def test_route_endpoint_without_tomtom_key(settings):
+    settings.TOMTOM_API_KEY = ""
 
     response = APIClient().post(
         reverse("route_planner:route-analysis"),
