@@ -1,10 +1,11 @@
-import httpx
+﻿import httpx
 from django.conf import settings
 
 from .exceptions import (
     ConfigurationError,
     ExternalAPIError,
 )
+from .usage import identify_here_service, reserve_here_request
 
 
 def here_get(url: str, params: dict) -> dict:
@@ -14,6 +15,10 @@ def here_get(url: str, params: dict) -> dict:
 
     if not api_key or not api_key.strip():
         raise ConfigurationError("HERE routing provider is not configured.")
+
+    service = identify_here_service(url)
+
+    reserve_here_request(service)
 
     request_params = {
         **params,
@@ -54,3 +59,4 @@ def here_get(url: str, params: dict) -> dict:
         raise ExternalAPIError("Invalid HERE provider response.")
 
     return payload
+

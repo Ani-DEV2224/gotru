@@ -1,4 +1,4 @@
-from datetime import timedelta
+﻿from datetime import timedelta
 
 from django.utils import timezone
 from rest_framework.test import APIClient
@@ -132,6 +132,29 @@ def test_complete_journey_api(monkeypatch):
 
         assert route["geometry"]["type"] == "LineString"
 
+        risk_geometry = route["risk_geometry"]
+
+        assert risk_geometry["type"] == "FeatureCollection"
+
+        features = risk_geometry["features"]
+
+        assert len(features) == len(route["checkpoints"]) - 1
+
+        for feature in features:
+            assert feature["geometry"]["type"] == "LineString"
+            assert len(feature["geometry"]["coordinates"]) >= 2
+            assert feature["properties"]["risk_level"] == "low"
+
+        assert (
+            features[0]["geometry"]["coordinates"][0]
+            == route["geometry"]["coordinates"][0]
+        )
+
+        assert (
+            features[-1]["geometry"]["coordinates"][-1]
+            == route["geometry"]["coordinates"][-1]
+        )
+
         assert route["risk_summary"]["average_risk"] == 1
 
         assert route["checkpoints"][0]["kind"] == "origin"
@@ -145,3 +168,4 @@ def test_complete_journey_api(monkeypatch):
             assert checkpoint["risk"]["level"] == "low"
             assert checkpoint["eta"]
             assert checkpoint["weather"] is not None
+

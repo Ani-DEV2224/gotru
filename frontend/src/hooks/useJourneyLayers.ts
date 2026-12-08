@@ -1,3 +1,4 @@
+﻿import { updateRiskLayers } from "../components/map/riskLayers";
 import { useEffect } from "react";
 
 import * as maplibregl from "maplibre-gl";
@@ -72,6 +73,11 @@ export function useJourneyLayers({
       map,
       CHECKPOINT_SOURCE,
       createCheckpointGeoJSON(selectedRoute),
+    );
+
+    updateRiskLayers(
+      map,
+      selectedRoute?.risk_geometry,
     );
   }, [
     mapRef,
@@ -285,4 +291,5 @@ export function useJourneyLayers({
     routes,
   ]);
 }
+
 

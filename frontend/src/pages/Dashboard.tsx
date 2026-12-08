@@ -1,4 +1,5 @@
-﻿import { MobileHeader } from "../components/layout/MobileHeader";
+﻿import { JourneyAlerts } from "../components/weather/JourneyAlerts";
+import { MobileHeader } from "../components/layout/MobileHeader";
 import { MobileNavigation } from "../components/layout/MobileNavigation";
 
 import { useCallback, useState } from "react";
@@ -225,6 +226,23 @@ export function Dashboard() {
               onSelectRoute={handleRouteSelect}
             />
 
+            <JourneyAlerts
+              key={selectedRoute?.id ?? "alerts-empty"}
+              route={selectedRoute}
+              loadWeight={analysis?.load_weight_lb ?? 0}
+              onCheckpointSelect={(checkpoint) => {
+                setFocusedCheckpoint(checkpoint);
+
+                if (window.innerWidth <= 720) {
+                  document
+                    .querySelector<HTMLButtonElement>(
+                      ".map-open-overlay"
+                    )
+                    ?.click();
+                }
+              }}
+            />
+
             <CheckpointTimeline
               key={selectedRoute?.id ?? "empty"}
               onCheckpointSelect={setFocusedCheckpoint}
@@ -249,6 +267,7 @@ export function Dashboard() {
     </main>
   );
 }
+
 
 
 

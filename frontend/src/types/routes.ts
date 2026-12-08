@@ -1,4 +1,4 @@
-import type { LineString } from "geojson";
+﻿import type { FeatureCollection, LineString } from "geojson";
 import type { Coordinate, RiskLevel } from "./weather";
 
 export interface LocationResult extends Coordinate {
@@ -64,6 +64,7 @@ export interface AnalyzedRoute {
   distance_miles: number;
   duration_seconds: number;
   geometry: LineString;
+  risk_geometry?: FeatureCollection<LineString>;
   notices: string[];
   checkpoints: RouteCheckpoint[];
   weather_complete: boolean;
@@ -88,3 +89,4 @@ export interface RouteAnalysisResponse {
   recommendation: Recommendation;
   weather_provider: string;
 }
+

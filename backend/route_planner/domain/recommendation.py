@@ -1,4 +1,4 @@
-from collections.abc import Sequence
+﻿from collections.abc import Sequence
 from dataclasses import dataclass
 from math import fsum
 
@@ -90,6 +90,64 @@ def ranking_key(
     )
 
 
+def explain_preference(
+    best: RouteRiskSummary,
+    alternative: RouteRiskSummary,
+) -> str:
+    """Explain the first ranking criterion that separates two routes."""
+
+    criteria = (
+        (
+            best.severe_miles,
+            alternative.severe_miles,
+            "severe weather exposure",
+            "miles",
+        ),
+        (
+            best.high_miles,
+            alternative.high_miles,
+            "high-risk weather exposure",
+            "miles",
+        ),
+        (
+            best.average_risk,
+            alternative.average_risk,
+            "average weather risk",
+            "risk points",
+        ),
+        (
+            best.travel_time_seconds / 60,
+            alternative.travel_time_seconds / 60,
+            "travel time",
+            "minutes",
+        ),
+    )
+
+    for current, other, criterion, unit in criteria:
+        difference = other - current
+
+        if difference > 0:
+            if difference < 0.01:
+                return (
+                    f"The recommended route has slightly lower {criterion} "
+                    "than the next-ranked eligible alternative."
+                )
+
+            return (
+                f"The recommended route has {difference:.2f} "
+                f"fewer {unit} of {criterion} than "
+                "the next-ranked eligible alternative."
+            )
+
+        if difference < 0:
+            break
+
+    return (
+        "The leading routes have equal ranking criteria. "
+        "Original provider order resolves the tie."
+    )
+
+
 def recommend_routes(
     routes: Sequence[RouteRiskSummary],
 ) -> RecommendationResult:
@@ -117,13 +175,35 @@ def recommend_routes(
 
     best = ranked[0]
 
-    explanation = (
-        f"Route {best.route_id} is recommended based on "
-        f"{best.severe_miles:.2f} Severe miles, "
-        f"{best.high_miles:.2f} High miles, "
-        f"an average risk of {best.average_risk:.2f}/5 "
-        "and travel time, in that priority order."
+    if len(ranked) == 1:
+        explanation = (
+            "This is the only travel-eligible route "
+            "with complete evaluated weather data."
+        )
+
+    else:
+        alternative = ranked[1]
+
+        explanation = explain_preference(best, alternative)
+
+        extra_minutes = (
+            best.travel_time_seconds
+            - alternative.travel_time_seconds
+        ) / 60
+
+        if extra_minutes >= 0.01:
+            explanation += (
+                f" It requires {extra_minutes:.2f} additional "
+                "minutes, but the higher-priority weather "
+                "criterion takes precedence."
+            )
+
+    explanation += (
+        f" Recommended route: {best.severe_miles:.2f} severe miles, "
+        f"{best.high_miles:.2f} high-risk miles, "
+        f"and average risk {best.average_risk:.2f}/5."
     )
+
 
     if excluded:
         explanation += (
@@ -136,3 +216,4 @@ def recommend_routes(
         excluded_route_ids=tuple(excluded),
         explanation=explanation,
     )
+

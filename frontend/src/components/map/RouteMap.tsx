@@ -1,4 +1,4 @@
-﻿import { useJourneyLayers } from "../../hooks/useJourneyLayers";
+import { useJourneyLayers } from "../../hooks/useJourneyLayers";
 
 import type {
   AnalyzedRoute,
@@ -44,6 +44,7 @@ const MAP_STYLE =
 const SOURCE_ID = "gotru-weather";
 const HEATMAP_ID = "gotru-weather-heatmap";
 const POINTS_ID = "gotru-weather-points";
+const LOW_HEATMAP_ID = "gotru-weather-low-heatmap";
 
 const EMPTY_DATA: FeatureCollection = {
   type: "FeatureCollection",
@@ -130,6 +131,44 @@ export function RouteMap({
       map.addSource(SOURCE_ID, {
         type: "geojson",
         data: EMPTY_DATA,
+      });
+
+      map.addLayer({
+        id: LOW_HEATMAP_ID,
+        type: "heatmap",
+        source: SOURCE_ID,
+
+        filter: [
+          "all",
+          ["==", ["get", "available"], true],
+          ["==", ["get", "risk_level"], "low"],
+        ],
+
+        paint: {
+          "heatmap-weight": 0.35,
+          "heatmap-intensity": 1,
+
+          "heatmap-radius": [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            3, 18,
+            7, 40,
+            12, 75,
+          ],
+
+          "heatmap-opacity": 0.65,
+
+          "heatmap-color": [
+            "interpolate",
+            ["linear"],
+            ["heatmap-density"],
+            0, "rgba(132,204,22,0)",
+            0.25, "rgba(132,204,22,0.2)",
+            0.5, "rgba(132,204,22,0.4)",
+            1, "rgba(132,204,22,0.65)",
+          ],
+        },
       });
 
       map.addLayer({
@@ -359,7 +398,7 @@ export function RouteMap({
       ? "visible"
       : "none";
 
-    for (const layer of [HEATMAP_ID, POINTS_ID]) {
+    for (const layer of [LOW_HEATMAP_ID, HEATMAP_ID, POINTS_ID]) {
       if (map.getLayer(layer)) {
         map.setLayoutProperty(
           layer,

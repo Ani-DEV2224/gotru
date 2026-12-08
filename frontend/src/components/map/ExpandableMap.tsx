@@ -15,10 +15,12 @@ import {
 
 interface ExpandableMapProps {
   children: ReactNode;
+  forecastControls?: ReactNode;
 }
 
 export function ExpandableMap({
   children,
+  forecastControls,
 }: ExpandableMapProps) {
   const [expanded, setExpanded] = useState(false);
 
@@ -161,6 +163,12 @@ export function ExpandableMap({
           )}
         </div>
 
+        {expanded && forecastControls && (
+          <div className="expanded-map-forecast">
+            {forecastControls}
+          </div>
+        )}
+
         {expanded && (
           <div className="expanded-map-footer">
             <button
@@ -176,4 +184,5 @@ export function ExpandableMap({
     </div>
   );
 }
+
 

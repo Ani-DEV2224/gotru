@@ -326,13 +326,17 @@ export function TripPlanner({
           </p>
         ) : (
           <p className="planner-field-note">
-            Select both locations from the search
-            results to begin.
+            {ready
+              ? "Ready to analyze your journey."
+              : !origin || !destination
+                ? "Select both locations from the search results."
+                : "Complete your departure time and cargo weight."}
           </p>
         )}
       </form>
     </section>
   );
 }
+
 
 

@@ -1,0 +1,358 @@
+{% extends "admin/change_list.html" %}
+
+{% block extrastyle %}
+{{ block.super }}
+
+<style>
+
+.gotru-operations {
+    color: #f5f7fa;
+    background:
+        radial-gradient(
+            ellipse at top left,
+            rgba(53,216,245,.09),
+            transparent 45%
+        ),
+        #080d15;
+
+    border: 1px solid #27313d;
+    border-radius: 18px;
+    padding: 26px;
+    margin-bottom: 28px;
+}
+
+.gotru-brand {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+}
+
+.gotru-brand span {
+    color: #35d8f5;
+}
+
+.gotru-eyebrow {
+    color: #35d8f5;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+}
+
+.gotru-heading {
+    color: #f5f7fa;
+    font-size: 26px;
+    font-weight: 600;
+    margin: 12px 0 5px;
+}
+
+.gotru-description {
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.gotru-usage-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 16px;
+    margin: 24px 0;
+}
+
+.gotru-usage-card {
+    min-width: 0;
+    padding: 20px;
+    border-radius: 14px;
+    border: 1px solid rgba(148,163,184,.2);
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(53,216,245,.055),
+            transparent
+        ),
+        rgba(24,36,50,.78);
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.07),
+        0 8px 24px rgba(0,0,0,.16);
+}
+
+.gotru-card-label {
+    font-size: 12px;
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+.gotru-card-value {
+    font-size: 36px;
+    color: #35d8f5;
+    font-weight: 700;
+    margin: 12px 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.gotru-card-value small {
+    font-size: 12px;
+    color: #94a3b8;
+    font-weight: 400;
+}
+
+.gotru-progress {
+    height: 7px;
+    background: #27313d;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 14px 0;
+}
+
+.gotru-progress-fill {
+    height: 100%;
+    background:
+        linear-gradient(90deg, #0891b2, #35d8f5);
+
+    border-radius: 20px;
+}
+
+.gotru-exhausted .gotru-progress-fill {
+    background: #ef4444;
+}
+
+.gotru-details {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+.gotru-status-panel {
+    background: rgba(20,32,44,.85);
+    border: 1px solid #344455;
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.gotru-status-panel h3 {
+    color: #f5f7fa;
+    margin: 0 0 15px;
+    font-size: 15px;
+}
+
+.gotru-status-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid #27313d;
+    font-size: 12px;
+}
+
+.gotru-status-row:last-child {
+    border-bottom: none;
+}
+
+.gotru-positive {
+    color: #84cc16;
+}
+
+.gotru-warning {
+    color: #ffad58;
+}
+
+.gotru-danger {
+    color: #f87171;
+}
+
+.gotru-footnote {
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.7;
+    margin: 18px 0 0;
+}
+
+@media (max-width: 720px) {
+    .gotru-operations {
+        padding: 16px;
+    }
+
+    .gotru-usage-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .gotru-heading {
+        font-size: 22px;
+    }
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="gotru-operations">
+
+    <div class="gotru-brand">
+        GO<span>tru</span>
+    </div>
+
+    <p class="gotru-eyebrow">
+        System administration
+    </p>
+
+    <h2 class="gotru-heading">
+        Operations Centre
+    </h2>
+
+    <p class="gotru-description">
+        Monitor outbound provider requests
+        and manage operational visibility.
+    </p>
+
+    <p class="gotru-description">
+        Billing observation period:
+        {{ usage_month|date:"F Y" }} (UTC)
+    </p>
+
+    <div class="gotru-usage-grid">
+
+        {% for card in usage_cards %}
+
+        <article class="gotru-usage-card
+            {% if card.exhausted %}
+                gotru-exhausted
+            {% endif %}">
+
+            <div class="gotru-card-label">
+                {{ card.label }}
+            </div>
+
+            <div class="gotru-card-value">
+                {{ card.used }}
+
+                <small>
+                    / {{ card.limit }} requests
+                </small>
+            </div>
+
+            <div class="gotru-progress"
+                 role="progressbar"
+                 aria-label="{{ card.label }} budget usage"
+                 aria-valuemin="0"
+                 aria-valuemax="100"
+                 aria-valuenow="{{ card.percentage|stringformat:'s' }}">
+
+                <div
+                    class="gotru-progress-fill"
+                    style="width: {{ card.percentage|stringformat:'s' }}%;">
+                </div>
+
+            </div>
+
+            <div class="gotru-details">
+                <span>
+                    {{ card.remaining }} remaining
+                </span>
+
+                <span>
+                    {{ card.percentage }}%
+                </span>
+            </div>
+
+            {% if card.exhausted %}
+
+            <p class="gotru-danger">
+                New requests blocked
+            </p>
+
+            {% else %}
+
+            <p class="gotru-positive">
+                Request allowance available
+            </p>
+
+            {% endif %}
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="gotru-status-panel">
+
+        <h3>Provider configuration</h3>
+
+        <div class="gotru-status-row">
+
+            <span>TomTom API credentials</span>
+
+            {% if here_configured %}
+
+            <strong class="gotru-positive">
+                Configured - connectivity not tested
+            </strong>
+
+            {% else %}
+
+            <strong class="gotru-warning">
+                Not configured
+            </strong>
+
+            {% endif %}
+
+        </div>
+
+        <div class="gotru-status-row">
+
+            <span>Usage accounting</span>
+
+            <strong>
+                Database-backed
+            </strong>
+
+        </div>
+
+        <div class="gotru-status-row">
+
+            <span>Budget enforcement</span>
+
+            <strong>
+                Before outbound requests
+            </strong>
+
+        </div>
+
+        <div class="gotru-status-row">
+
+            <span>Usage records</span>
+
+            <strong>
+                Read-only
+            </strong>
+
+        </div>
+
+    </div>
+
+    <p class="gotru-footnote">
+        Usage represents outbound requests recorded
+        by this GOtru installation. These counts
+        are not official TomTom billing transactions.
+        Actual charges and account-wide usage must
+        be verified in the TomTom billing dashboard.
+    </p>
+
+</section>
+
+<h2>Monthly consumption history</h2>
+
+{{ block.super }}
+
+{% endblock %}

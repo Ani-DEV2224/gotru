@@ -6,6 +6,7 @@ import { Dashboard } from "./pages/Dashboard";
 
 import "./App.css";
 import "./styles/responsive.css";
+import "./styles/glass.css";
 
 function App() {
   const [showIntro, setShowIntro] = useState(
@@ -39,4 +40,5 @@ function App() {
 }
 
 export default App;
+
 

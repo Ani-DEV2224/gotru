@@ -1,4 +1,9 @@
-import { useEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
+
 import { useMutation } from "@tanstack/react-query";
 
 import { getWeatherHeatmap } from "../services/weather";
@@ -13,6 +18,8 @@ export function useWeatherForecast() {
     mutationFn: (request: HeatmapRequest) =>
       getWeatherHeatmap(request),
 
+    retry: false,
+
     onSuccess: () => {
       setHour(0);
       setPlaying(false);
@@ -20,10 +27,10 @@ export function useWeatherForecast() {
     },
   });
 
+  const { mutate } = mutation;
+
   const forecast = mutation.data;
-
   const maxHour = forecast?.forecast_hours ?? 48;
-
   const frame = forecast?.frames[hour];
 
   useEffect(() => {
@@ -40,14 +47,20 @@ export function useWeatherForecast() {
     return () => window.clearInterval(timer);
   }, [playing, forecast, maxHour]);
 
-  function loadForecast(request: HeatmapRequest) {
-    setPlaying(false);
-    mutation.mutate(request);
-  }
+  const loadForecast = useCallback(
+    (request: HeatmapRequest) => {
+      setPlaying(false);
+      mutate(request);
+    },
+    [mutate],
+  );
 
   function changeHour(value: number) {
     setHour(
-      Math.min(maxHour, Math.max(0, Math.round(value))),
+      Math.min(
+        maxHour,
+        Math.max(0, Math.round(value)),
+      ),
     );
   }
 

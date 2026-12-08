@@ -1,4 +1,4 @@
-from datetime import datetime
+﻿from datetime import datetime
 
 from route_planner.domain.geography import TruckRoute
 from route_planner.domain.models import (
@@ -13,6 +13,7 @@ from route_planner.domain.risk import assess_weather
 
 from .checkpoints import generate_checkpoints
 from .exceptions import WeatherUnavailableError
+from .risk_geometry import create_risk_geometry
 from .weather import (
     get_weather_forecasts,
     weather_at_eta,
@@ -121,6 +122,12 @@ def analyze_routes(
 
         route_data["checkpoints"] = results
 
+        route_data["risk_geometry"] = create_risk_geometry(
+            route,
+            checkpoints,
+            results,
+        )
+
         route_data["weather_complete"] = not missing_weather
 
         if missing_weather:
@@ -163,3 +170,4 @@ def analyze_routes(
         "recommendation": recommendation,
         "weather_provider": "Open-Meteo",
     }
+

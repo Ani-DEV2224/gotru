@@ -1,4 +1,4 @@
-from django.utils import timezone
+﻿from django.utils import timezone
 from rest_framework import status
 from rest_framework.decorators import api_view, throttle_classes
 from rest_framework.response import Response
@@ -10,10 +10,15 @@ from .serializers import (
     RouteAnalysisSerializer,
 )
 from .services.analysis import analyze_routes
-from .services.exceptions import ConfigurationError, RouteNotFoundError, ServiceError
-from .services.geocoding import search_locations
+from .services.exceptions import (
+    ConfigurationError,
+    RouteNotFoundError,
+    ServiceError,
+    UsageLimitError,
+)
 from .services.heatmap import generate_heatmap
-from .services.routing import get_truck_routes
+from .services.tomtom_geocoding import search_locations
+from .services.tomtom_routing import get_truck_routes
 from .throttles import (
     HealthThrottle,
     LocationSearchThrottle,
@@ -87,7 +92,10 @@ def weather_heatmap(request):
 
 
 def provider_error_response(exc):
-    if isinstance(exc, ConfigurationError):
+    if isinstance(exc, UsageLimitError):
+        response_status = status.HTTP_429_TOO_MANY_REQUESTS
+
+    elif isinstance(exc, ConfigurationError):
         response_status = status.HTTP_503_SERVICE_UNAVAILABLE
 
     elif isinstance(exc, RouteNotFoundError):
@@ -176,3 +184,5 @@ def route_analysis(request):
         result,
         status=status.HTTP_200_OK,
     )
+
+

@@ -20,3 +20,8 @@ class RouteNotFoundError(ServiceError):
 
 class WeatherUnavailableError(ServiceError):
     """Required forecast data is unavailable."""
+
+
+class UsageLimitError(ServiceError):
+    """The configured provider request budget is exhausted."""
+

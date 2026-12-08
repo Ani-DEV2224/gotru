@@ -1,4 +1,4 @@
-﻿# GOtru
+# GOtru
 
 ### Smarter routes. Safer journeys.
 
@@ -53,7 +53,7 @@ estimated arrival times and journey duration.
 
 ### External Services
 
-- HERE: geocoding and truck route calculation
+- TomTom: geocoding and truck route calculation
 - Open-Meteo: weather forecasts
 - OpenFreeMap: geographic map data
 
@@ -77,7 +77,7 @@ Requirements:
 - Node.js 24
 - Python 3.14
 - Git
-- HERE API credentials for live route planning
+- TomTom API credentials for live route planning
 
 ### Backend
 
@@ -87,7 +87,7 @@ Requirements:
     pip install -r requirements.txt
     Copy-Item .env.example .env
 
-Configure DJANGO_SECRET_KEY and HERE_API_KEY in .env.
+Configure DJANGO_SECRET_KEY and TOMTOM_API_KEY in .env.
 
     python manage.py migrate
     python manage.py runserver
@@ -180,12 +180,13 @@ engine loaded separately.
 The repository includes deployment configurations
 for Render and Vercel.
 
-Live deployment and end-to-end provider verification
-must be completed before final submission.
+Live geocoding, truck routing, checkpoint generation and weather-aware journey analysis have been verified locally.
+
+Public deployment is pending.
 
 ## Limitations
 
-- Live truck routing requires valid HERE credentials.
+- Live truck routing requires valid TomTom credentials.
 - Alternative route availability depends on the provider.
 - Weather forecasts are estimates and may change.
 - Weather risk is evaluated at sampled checkpoints.

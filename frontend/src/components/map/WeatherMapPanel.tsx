@@ -6,7 +6,7 @@ import {
   LoaderCircle,
 } from "lucide-react";
 
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { MapLoadingSkeleton } from "./MapLoadingSkeleton";
 
 const LazyRouteMap = lazy(() =>
@@ -50,6 +50,37 @@ export function WeatherMapPanel({
   onRouteSelect,
 }: WeatherMapPanelProps) {
   const weather = useWeatherForecast();
+
+  const lastForecastAnalysis =
+    useRef<RouteAnalysisResponse | null>(null);
+
+  const requestForecast = weather.loadForecast;
+
+  useEffect(() => {
+    if (
+      !analysis ||
+      !analysis.routes.length ||
+      lastForecastAnalysis.current === analysis
+    ) {
+      return;
+    }
+
+    const coordinates = createWeatherCorridor(
+      analysis.routes,
+    );
+
+    if (!coordinates.length) {
+      return;
+    }
+
+    lastForecastAnalysis.current = analysis;
+
+    requestForecast({
+      coordinates,
+      load_weight_lb: analysis.load_weight_lb,
+    });
+
+  }, [analysis, requestForecast]);
 
   const routes = analysis?.routes ?? EMPTY_ROUTES;
 
@@ -133,7 +164,7 @@ export function WeatherMapPanel({
             {weather.loading
               ? "Loading..."
               : routes.length
-                ? "Load weather corridor"
+                ? weather.error ? "Retry weather" : weather.forecast ? "Refresh weather" : "Load weather corridor"
                 : "Test live weather"}
           </button>
         )}
@@ -190,7 +221,26 @@ export function WeatherMapPanel({
         </div>
       )}
 
-      <ExpandableMap>
+      <ExpandableMap
+        forecastControls={
+          <ForecastSlider
+            hour={weather.hour}
+            maxHour={weather.maxHour}
+            timestamp={weather.frame?.timestamp}
+            playing={weather.playing}
+            visible={weather.visible}
+            disabled={
+              !weather.forecast || weather.loading
+            }
+            unavailablePoints={
+              weather.frame?.unavailable_points
+            }
+            onHourChange={weather.changeHour}
+            onPlayingChange={weather.setPlaying}
+            onVisibilityChange={weather.setVisible}
+          />
+        }
+      >
 <MapErrorBoundary>
       <Suspense fallback={<MapLoadingSkeleton />}>
         <LazyRouteMap
@@ -224,10 +274,10 @@ export function WeatherMapPanel({
 
       {routes.length > 0 && (
         <p className="map-layer-description">
-          Checkpoint markers represent weather at
+          Risk-coloured road segments and checkpoint markers represent weather at
           estimated arrival times. The heatmap
           represents weather at the selected
-          forecast hour.
+          forecast hour, within the next 48 hours from forecast loading.
         </p>
       )}
 
@@ -266,6 +316,8 @@ export function WeatherMapPanel({
     </section>
   );
 }
+
+
 
 
 

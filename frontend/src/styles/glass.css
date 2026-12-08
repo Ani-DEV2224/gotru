@@ -1,0 +1,713 @@
+/* =========================================
+   GOtru - Crystal Glass Design System
+   ========================================= */
+
+:root {
+  --glass-surface: rgba(17, 26, 38, 0.86);
+  --glass-border: rgba(148, 163, 184, 0.16);
+  --glass-highlight: rgba(53, 216, 245, 0.09);
+  --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  --glass-reflection: inset 0 1px 0 rgba(255, 255, 255, 0.065);
+}
+
+/* Atmospheric dashboard background */
+
+.dashboard {
+  background:
+    radial-gradient(
+      ellipse at 20% 0%,
+      rgba(35, 113, 155, 0.12),
+      transparent 40%
+    ),
+    radial-gradient(
+      ellipse at 100% 35%,
+      rgba(53, 216, 245, 0.035),
+      transparent 35%
+    ),
+    radial-gradient(
+      ellipse at 70% 100%,
+      rgba(255, 122, 24, 0.035),
+      transparent 40%
+    ),
+    #080d15;
+}
+
+.dashboard-workspace {
+  background: transparent;
+}
+
+/* Shared crystal surfaces */
+
+.dashboard-panel,
+.metric-card {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(34, 54, 71, 0.24),
+      transparent 50%
+    ),
+    var(--glass-surface);
+
+  border-color: var(--glass-border);
+
+  box-shadow:
+    var(--glass-reflection),
+    var(--glass-shadow);
+
+  transition:
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    background-color 220ms ease;
+}
+
+/* Metric cards */
+
+.metric-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.metric-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 95% 0%,
+      rgba(53, 216, 245, 0.075),
+      transparent 65%
+    );
+}
+
+.metric-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16%;
+  right: 16%;
+  height: 1px;
+  pointer-events: none;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(151, 231, 255, 0.35),
+    transparent
+  );
+}
+
+.metric-card .metric-value {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.8px;
+}
+
+/* Navigation rail */
+
+.navigation-rail {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(27, 42, 57, 0.65),
+      rgba(10, 16, 25, 0.96)
+    );
+
+  border-right-color: var(--glass-border);
+  box-shadow: 6px 0 25px rgba(0, 0, 0, 0.12);
+}
+
+.rail-item.active {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 122, 24, 0.16),
+    rgba(255, 122, 24, 0.035)
+  );
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 190, 125, 0.12),
+    0 0 18px rgba(255, 122, 24, 0.07);
+}
+
+/* Glass planner inputs */
+
+.trip-planner .planner-input,
+.trip-planner .location-input-wrapper {
+  background: linear-gradient(
+    145deg,
+    rgba(8, 14, 23, 0.86),
+    rgba(21, 32, 45, 0.78)
+  );
+
+  border-color: rgba(148, 163, 184, 0.19);
+
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.035);
+
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.trip-planner .planner-input:focus-within,
+.trip-planner .location-input-wrapper:focus-within {
+  border-color: rgba(53, 216, 245, 0.65);
+
+  box-shadow:
+    0 0 0 3px rgba(53, 216, 245, 0.065),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Crystal cargo weight controls */
+
+.weight-stepper {
+  background: linear-gradient(
+    150deg,
+    rgba(41, 59, 77, 0.7),
+    rgba(13, 21, 31, 0.95)
+  );
+
+  border-color: rgba(148, 163, 184, 0.22);
+  box-shadow: var(--glass-reflection);
+}
+
+/* Primary action */
+
+.trip-planner .primary-action:not(:disabled) {
+  background: linear-gradient(
+    135deg,
+    #ffad58 0%,
+    #ff8c32 35%,
+    #ff7a18 65%,
+    #ed650b 100%
+  );
+
+  color: #0b1017;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 6px 24px rgba(255, 122, 24, 0.18);
+
+  transition:
+    box-shadow 200ms ease,
+    transform 200ms ease;
+}
+
+.trip-planner .primary-action:not(:disabled):active {
+  transform: scale(0.985);
+}
+
+.trip-planner .primary-action:disabled {
+  opacity: 0.42;
+  box-shadow: none;
+}
+
+/* Alternative routes */
+
+.route-option-card {
+  background: linear-gradient(
+    135deg,
+    rgba(35, 51, 68, 0.34),
+    rgba(12, 19, 29, 0.78)
+  );
+
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-reflection);
+
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.route-option-card.route-selected {
+  border-color: rgba(53, 216, 245, 0.55);
+
+  background: linear-gradient(
+    135deg,
+    rgba(53, 216, 245, 0.10),
+    rgba(12, 19, 29, 0.9)
+  );
+
+  box-shadow:
+    inset 0 1px 0 rgba(53, 216, 245, 0.12),
+    0 0 22px rgba(53, 216, 245, 0.05);
+}
+
+.route-option-card.route-recommended {
+  border-color: rgba(132, 204, 22, 0.36);
+}
+
+/* Map controls - do not blur the map canvas */
+
+.route-map .maplibregl-ctrl-group {
+  background: rgba(16, 23, 32, 0.92);
+
+  border: 1px solid rgba(148, 163, 184, 0.24);
+
+  box-shadow:
+    var(--glass-reflection),
+    0 6px 20px rgba(0, 0, 0, 0.24);
+}
+
+.route-map .maplibregl-ctrl-group button {
+  background-color: transparent;
+}
+
+.route-map .maplibregl-popup-content {
+  background: linear-gradient(
+    145deg,
+    rgba(29, 44, 60, 0.98),
+    rgba(12, 19, 29, 0.98)
+  );
+
+  color: #f5f7fa;
+
+  border: 1px solid rgba(53, 216, 245, 0.22);
+  border-radius: 12px;
+
+  box-shadow:
+    var(--glass-reflection),
+    0 12px 35px rgba(0, 0, 0, 0.35);
+}
+
+.route-map .maplibregl-popup-close-button {
+  color: #94a3b8;
+}
+
+.route-map .maplibregl-popup-anchor-bottom
+.maplibregl-popup-tip {
+  border-top-color: #101720;
+}
+
+/* Forecast controls */
+
+.forecast-control,
+.map-expand-button,
+.weather-preview-button {
+  background: linear-gradient(
+    135deg,
+    rgba(34, 51, 68, 0.55),
+    rgba(13, 21, 31, 0.85)
+  );
+
+  border-color: rgba(148, 163, 184, 0.20);
+  box-shadow: var(--glass-reflection);
+}
+
+/* Hover effects only for pointer devices */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .metric-card:hover,
+  .dashboard-panel:hover {
+    border-color: rgba(148, 163, 184, 0.29);
+
+    box-shadow:
+      var(--glass-reflection),
+      0 12px 35px rgba(0, 0, 0, 0.23);
+  }
+
+  .route-option-card:hover {
+    border-color: rgba(53, 216, 245, 0.5);
+  }
+
+  .trip-planner .primary-action:not(:disabled):hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      0 8px 30px rgba(255, 122, 24, 0.27);
+  }
+}
+
+/* Mobile crystal navigation */
+
+@media (max-width: 720px) {
+
+  .mobile-header,
+  .mobile-navigation {
+    background: rgba(12, 19, 29, 0.94);
+
+    border-color: rgba(148, 163, 184, 0.15);
+
+    box-shadow:
+      var(--glass-reflection),
+      0 5px 24px rgba(0, 0, 0, 0.22);
+  }
+
+  .mobile-navigation button.active .mobile-nav-icon {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 122, 24, 0.21),
+      rgba(255, 122, 24, 0.05)
+    );
+
+    box-shadow:
+      inset 0 1px 0 rgba(255, 190, 125, 0.14),
+      0 0 16px rgba(255, 122, 24, 0.06);
+  }
+
+  .dashboard-panel,
+  .metric-card {
+    box-shadow:
+      var(--glass-reflection),
+      0 5px 18px rgba(0, 0, 0, 0.13);
+  }
+
+  .expanded-map-header,
+  .expanded-map-footer {
+    background: linear-gradient(
+      135deg,
+      #1b2836,
+      #101720 75%
+    );
+  }
+
+}
+
+/* Real frosted glass on navigation chrome only */
+
+@supports (backdrop-filter: blur(12px)) {
+
+  @media (max-width: 720px) {
+
+    .mobile-header,
+    .mobile-navigation {
+      background: rgba(12, 19, 29, 0.84);
+      backdrop-filter: blur(14px);
+    }
+
+  }
+
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .metric-card,
+  .dashboard-panel,
+  .route-option-card,
+  .trip-planner .primary-action,
+  .trip-planner .planner-input {
+    transition: none;
+  }
+
+}
+
+
+/* Explainable recommendation styling */
+
+.recommendation-result {
+  border: 1px solid rgba(132, 204, 22, 0.19);
+  border-radius: 14px;
+  padding: 14px;
+
+  background:
+    radial-gradient(
+      ellipse at top right,
+      rgba(132, 204, 22, 0.07),
+      transparent 65%
+    ),
+    rgba(13, 22, 31, 0.6);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 8px 25px rgba(0, 0, 0, 0.14);
+}
+
+.recommendation-explanation {
+  padding: 12px;
+  margin-top: 12px;
+  border-left: 2px solid #84cc16;
+  border-radius: 0 8px 8px 0;
+  background: rgba(132, 204, 22, 0.045);
+  color: #cbd5e1;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.recommendation-explanation::before {
+  content: "WHY THIS ROUTE?";
+  display: block;
+  margin-bottom: 8px;
+  color: #84cc16;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.recommendation-unavailable {
+  border: 1px solid rgba(239, 68, 68, 0.22);
+  border-radius: 12px;
+  padding: 14px;
+  background: rgba(239, 68, 68, 0.045);
+}
+
+
+/* =========================================
+   Journey safety alert system
+   ========================================= */
+
+.journey-alerts {
+  min-width: 0;
+}
+
+.alert-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 14px 0;
+}
+
+/* Risk colours */
+
+.alert-no_travel {
+  --alert-color: #a855f7;
+  --alert-background: rgba(168, 85, 247, 0.06);
+  --alert-border: rgba(168, 85, 247, 0.28);
+}
+
+.alert-severe {
+  --alert-color: #ef4444;
+  --alert-background: rgba(239, 68, 68, 0.06);
+  --alert-border: rgba(239, 68, 68, 0.28);
+}
+
+.alert-high {
+  --alert-color: #ff7a18;
+  --alert-background: rgba(255, 122, 24, 0.06);
+  --alert-border: rgba(255, 122, 24, 0.28);
+}
+
+.alert-unknown {
+  --alert-color: #94a3b8;
+  --alert-background: rgba(148, 163, 184, 0.06);
+  --alert-border: rgba(148, 163, 184, 0.28);
+}
+
+/* Alert counters */
+
+.alert-counter {
+  padding: 10px 5px;
+  border: 1px solid var(--alert-border);
+  border-radius: 10px;
+  background: var(--alert-background);
+  text-align: center;
+}
+
+.alert-counter strong {
+  display: block;
+  color: var(--alert-color);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.alert-counter span {
+  display: block;
+  margin-top: 4px;
+  color: #94a3b8;
+  font-size: 10px;
+}
+
+/* Journey status notifications */
+
+.journey-blocked,
+.journey-unknown,
+.journey-clear {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  margin: 12px 0;
+  border-radius: 10px;
+  border: 1px solid currentColor;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.journey-blocked {
+  color: #c084fc;
+  border-color: rgba(168, 85, 247, 0.3);
+  background: rgba(168, 85, 247, 0.06);
+}
+
+.journey-unknown {
+  color: #cbd5e1;
+  border-color: rgba(148, 163, 184, 0.25);
+  background: rgba(148, 163, 184, 0.06);
+}
+
+.journey-clear {
+  color: #a3e635;
+  border-color: rgba(132, 204, 22, 0.24);
+  background: rgba(132, 204, 22, 0.05);
+}
+
+.journey-blocked svg,
+.journey-clear svg,
+.journey-unknown svg {
+  flex-shrink: 0;
+}
+
+.journey-blocked p,
+.journey-clear p,
+.journey-unknown p {
+  margin: 4px 0 0;
+  color: #cbd5e1;
+}
+
+/* Individual weather alert cards */
+
+.journey-alert-list {
+  display: grid;
+  gap: 10px;
+}
+
+.journey-alert-card {
+  padding: 13px;
+  border-radius: 12px;
+  border: 1px solid var(--alert-border);
+
+  background:
+    linear-gradient(
+      145deg,
+      var(--alert-background),
+      rgba(12, 19, 29, 0.8)
+    );
+
+  box-shadow: var(--glass-reflection);
+  overflow-wrap: anywhere;
+}
+
+.journey-alert-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--alert-color);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.journey-alert-card h3 {
+  margin: 10px 0 6px;
+  color: #f5f7fa;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.journey-alert-location,
+.journey-alert-time,
+.journey-alert-load {
+  color: #94a3b8;
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.journey-alert-reasons {
+  padding-left: 16px;
+  margin: 10px 0;
+  color: #cbd5e1;
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+/* Interactive alert buttons */
+
+.journey-alert-locate,
+.journey-alert-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 36px;
+  margin-top: 10px;
+  padding: 8px;
+  border: 1px solid rgba(53, 216, 245, 0.18);
+  border-radius: 8px;
+  background: rgba(53, 216, 245, 0.045);
+  color: #35d8f5;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.journey-alert-locate:hover,
+.journey-alert-toggle:hover {
+  background: rgba(53, 216, 245, 0.1);
+}
+
+.journey-alert-locate:focus-visible,
+.journey-alert-toggle:focus-visible {
+  outline: 2px solid #35d8f5;
+  outline-offset: 2px;
+}
+
+/* Mobile accessibility */
+
+@media (max-width: 720px) {
+  .journey-alert-locate,
+  .journey-alert-toggle {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-alert-locate,
+  .journey-alert-toggle {
+    transition: none;
+  }
+}
+
+
+/* Expanded map forecast controls */
+
+.expanded-map-forecast {
+  flex-shrink: 0;
+  min-width: 0;
+  max-height: 35dvh;
+  overflow-y: auto;
+
+  background:
+    linear-gradient(
+      145deg,
+      #192837,
+      #101720
+    );
+
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.expanded-map-forecast .forecast-panel {
+  margin: 0;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.expanded-map-forecast .forecast-controls {
+  min-width: 0;
+}
+
+.expanded-map-forecast input[type="range"] {
+  min-width: 0;
+  flex: 1;
+}
+
+.expandable-map.is-expanded .expandable-map-content {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.expanded-map-forecast .forecast-control {
+  min-height: 40px;
+}
+

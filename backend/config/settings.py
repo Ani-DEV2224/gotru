@@ -262,3 +262,31 @@ SECURE_HSTS_SECONDS = (
 SECURE_HSTS_INCLUDE_SUBDOMAINS = False
 SECURE_HSTS_PRELOAD = False
 
+
+# GOtru API consumption protection
+
+HERE_GEOCODING_MONTHLY_LIMIT = max(
+    0,
+    int(os.getenv("HERE_GEOCODING_MONTHLY_LIMIT", "1000")),
+)
+
+HERE_ROUTING_MONTHLY_LIMIT = max(
+    0,
+    int(os.getenv("HERE_ROUTING_MONTHLY_LIMIT", "100")),
+)
+
+
+# TomTom routing and geocoding configuration
+
+TOMTOM_API_KEY = os.getenv("TOMTOM_API_KEY", "")
+
+TOMTOM_GEOCODING_URL = os.getenv(
+    "TOMTOM_GEOCODING_URL",
+    "https://api.tomtom.com/search/2/geocode",
+)
+
+TOMTOM_ROUTING_URL = os.getenv(
+    "TOMTOM_ROUTING_URL",
+    "https://api.tomtom.com/routing/1/calculateRoute",
+)
+
