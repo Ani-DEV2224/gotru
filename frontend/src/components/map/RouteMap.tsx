@@ -102,8 +102,8 @@ export function RouteMap({
     const map = new maplibregl.Map({
       container,
       style: MAP_STYLE,
-      center: [-98.5795, 39.8283],
-      zoom: 3.5,
+      center: [0, 20],
+      zoom: 1.5,
       pitch: 0,
       bearing: 0,
       attributionControl: {
