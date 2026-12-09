@@ -10,7 +10,7 @@ import { JourneyAlerts } from "../components/weather/JourneyAlerts";
 import { MobileHeader } from "../components/layout/MobileHeader";
 import { MobileNavigation } from "../components/layout/MobileNavigation";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTripAnalysis } from "../hooks/useTripAnalysis";
 
 import {
@@ -61,11 +61,37 @@ export function Dashboard() {
   const unfinished = history.data?.find(item => item.status === "active" || item.status === "paused");
   const [tripNotice, setTripNotice] = useState("");
   const [transitionBusy, setTransitionBusy] = useState(false);
+  const [arrival, setArrival] = useState(false);
+  const [locationNotice, setLocationNotice] = useState("");
+  const arrivalPending = useRef(false);
+  const activeId = unfinished?.status === "active" ? unfinished.id : undefined;
+  const destinationLat = unfinished?.destination_latitude;
+  const destinationLon = unfinished?.destination_longitude;
+  const departureTime = unfinished?.departure_time;
+  useEffect(() => {
+    if (!activeId || destinationLat == null || destinationLon == null || !departureTime) return;
+    if (!navigator.geolocation) return;
+    let disposed = false;
+    const watch = navigator.geolocation.watchPosition(({ coords }) => {
+      if (disposed || arrivalPending.current || Date.now() < Date.parse(departureTime) || coords.accuracy > 100) return;
+      const rad = Math.PI / 180;
+      const a = Math.sin((coords.latitude - destinationLat) * rad / 2) ** 2 + Math.cos(coords.latitude * rad) * Math.cos(destinationLat * rad) * Math.sin((coords.longitude - destinationLon) * rad / 2) ** 2;
+      const distance = 6371000 * 2 * Math.asin(Math.sqrt(Math.min(1, a)));
+      setLocationNotice("");
+      if (distance + coords.accuracy > 200) return;
+      arrivalPending.current = true;
+      void transitionJourney(activeId, "complete", { latitude: coords.latitude, longitude: coords.longitude, accuracy: coords.accuracy }).then(updated => {
+        queryClient.setQueryData<JourneyPlan[]>(["journey-vault"], old => old?.map(item => item.id === updated.id ? updated : item) ?? [updated]);
+        setArrival(true);
+        void queryClient.invalidateQueries({ queryKey: ["journey-vault"] });
+      }).catch(error => { if (!disposed) setLocationNotice(error instanceof Error ? error.message : "Arrival verification failed."); }).finally(() => { arrivalPending.current = false; });
+    }, () => { if (!disposed) setLocationNotice("Enable location access to detect arrival automatically. Your trip will remain active."); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+    return () => { disposed = true; navigator.geolocation.clearWatch(watch); };
+  }, [activeId, destinationLat, destinationLon, departureTime, queryClient]);
 
   async function changeTrip(item: JourneyPlan, operation: Parameters<typeof transitionJourney>[1]) {
     if (transitionBusy) return;
     if (operation === "cancel" && !window.confirm("Cancel this trip? It will remain in your journey history.")) return;
-    if (operation === "complete" && !window.confirm("Confirm that you have completed this trip?")) return;
     setTransitionBusy(true);
     setTripNotice("");
     try {
@@ -236,15 +262,15 @@ export function Dashboard() {
               <h2>{managedTrip.origin} → {managedTrip.destination}</h2>
               {unfinished && <p className="vault-muted">Complete or cancel this trip before planning another. {unfinished.status === "paused" && "Resume the trip when ready."}</p>}
               <div className="vault-actions">
-                {managedTrip.status === "draft" && <button type="button" className="vault-button vault-primary" disabled={transitionBusy} onClick={() => void changeTrip(managedTrip, "start")}>Start trip</button>}
                 {managedTrip.status === "active" && <>
                   <button type="button" className="vault-button" disabled={transitionBusy} onClick={() => void changeTrip(managedTrip, "pause")}>Pause trip</button>
-                  <button type="button" className="vault-button vault-primary" disabled={transitionBusy} onClick={() => void changeTrip(managedTrip, "complete")}>Complete trip</button>
                 </>}
                 {managedTrip.status === "paused" && <button type="button" className="vault-button vault-primary" disabled={transitionBusy} onClick={() => void changeTrip(managedTrip, "resume")}>Resume trip</button>}
                 {["draft", "active", "paused"].includes(managedTrip.status ?? "draft") && <button type="button" className="vault-button vault-danger" disabled={transitionBusy} onClick={() => void changeTrip(managedTrip, "cancel")}>Cancel trip</button>}
               </div>
             </>}
+            {unfinished && locationNotice && <p role="status" className="vault-muted">{locationNotice}</p>}
+            {unfinished && destinationLat == null && <p role="status" className="vault-muted">This older trip has no destination coordinates. Automatic arrival is unavailable.</p>}
             {tripNotice && <p className="vault-error" role="alert">{tripNotice}</p>}
           </section>
         )}
@@ -472,6 +498,7 @@ export function Dashboard() {
           </span>
         </footer>
       </div>
+      {arrival && <div role="dialog" aria-modal="true" aria-label="Trip completed" style={{ position: "fixed", inset: 0, zIndex: 9999, display: "grid", placeItems: "center", background: "#000b", padding: 20 }}><section className="dashboard-panel" style={{ padding: 28, maxWidth: 420 }}><ShieldCheck size={42} /><h2>Congratulations!</h2><p>You have completed your trip. Your journey has been saved to history.</p><button type="button" className="vault-button vault-primary" onClick={() => setArrival(false)}>Continue</button></section></div>}
       {shareJourneyId && (
         <JourneyShareDialog
           key={shareJourneyId}
