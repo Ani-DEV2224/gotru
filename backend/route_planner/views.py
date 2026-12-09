@@ -6,6 +6,7 @@ from rest_framework.decorators import api_view, authentication_classes, throttle
 from rest_framework.response import Response
 
 from .domain.geography import Coordinate
+from .neon_authentication import NeonAuthentication
 from .serializers import (
     HeatmapRequestSerializer,
     LocationSearchSerializer,
@@ -43,7 +44,7 @@ def health_check(request):
 
 
 @api_view(["POST"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([NeonAuthentication, SessionAuthentication])
 @throttle_classes([WeatherHeatmapThrottle])
 def weather_heatmap(request):
     if settings.GOTRU_DRIVER_ACCOUNTS and not (
@@ -122,7 +123,7 @@ def provider_error_response(exc):
 
 
 @api_view(["GET"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([NeonAuthentication, SessionAuthentication])
 @throttle_classes([LocationSearchThrottle])
 def location_search(request):
     if settings.GOTRU_DRIVER_ACCOUNTS and not (
@@ -152,7 +153,7 @@ def location_search(request):
 
 
 @api_view(["POST"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([NeonAuthentication, SessionAuthentication])
 @throttle_classes([RouteAnalysisThrottle])
 def route_analysis(request):
     if settings.GOTRU_DRIVER_ACCOUNTS and not (
