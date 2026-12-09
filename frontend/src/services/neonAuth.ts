@@ -7,7 +7,10 @@ async function createDriverAuth(url: string) {
     import("@neon/auth"),
     import("@neon/auth/react/adapters"),
   ]);
-  return createAuthClient(url, { adapter: BetterAuthReactAdapter() });
+  const buildAdapter = BetterAuthReactAdapter();
+  const adapter = buildAdapter(url);
+  const auth = createAuthClient(url, { adapter: () => adapter });
+  return { auth, getJWTToken: () => adapter.getJWTToken(false) };
 }
 
 let pending: ReturnType<typeof createDriverAuth> | undefined;
@@ -15,7 +18,7 @@ let pending: ReturnType<typeof createDriverAuth> | undefined;
 export function getNeonAuth() {
   if (!NEON_AUTH || !authUrl) throw new Error("Neon Auth is not configured.");
   pending ??= createDriverAuth(authUrl);
-  return pending;
+  return pending.then(({ auth }) => auth);
 }
 
 export async function neonHeaders(): Promise<Record<string, string>> {
@@ -24,9 +27,9 @@ export async function neonHeaders(): Promise<Record<string, string>> {
   const session = await auth.getSession();
   if (session.error) throw new Error(session.error.message || "Unable to restore your account.");
   if (!session.data?.user) return {};
-  const result = await auth.token();
-  if (result.error || !result.data?.token) {
-    throw new Error(result.error?.message || "Unable to obtain your authentication token.");
+  const token = await pending?.then(({ getJWTToken }) => getJWTToken());
+  if (!token) {
+    throw new Error("Unable to obtain your authentication token.");
   }
-  return { Authorization: `Bearer ${result.data.token}` };
+  return { Authorization: `Bearer ${token}` };
 }
