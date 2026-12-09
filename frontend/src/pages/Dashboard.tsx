@@ -50,6 +50,7 @@ export function Dashboard() {
     useState<RouteCheckpoint | null>(null);
 
   const [mapRevision, setMapRevision] = useState(0);
+  const [routeFocus, setRouteFocus] = useState(0);
 
   const trip = useTripAnalysis();
 
@@ -337,6 +338,7 @@ export function Dashboard() {
 
           <WeatherMapPanel
             key={mapRevision}
+            routeFocus={routeFocus}
             analysis={analysis}
             selectedRouteId={selectedRoute?.id ?? null}
             focusedCheckpoint={focusedCheckpoint}
@@ -349,7 +351,11 @@ export function Dashboard() {
                 analysis?.recommendation ?? null
               }
               routes={routes}
-              onSelectRoute={handleRouteSelect}
+              onSelectRoute={(id) => {
+                handleRouteSelect(id);
+                setRouteFocus((value) => value + 1);
+                navigate("map");
+              }}
             />
 
             <JourneyAlerts
@@ -357,7 +363,8 @@ export function Dashboard() {
               route={selectedRoute}
               loadWeight={analysis?.load_weight_lb ?? 0}
               onCheckpointSelect={(checkpoint) => {
-                setFocusedCheckpoint(checkpoint);
+                setFocusedCheckpoint({ ...checkpoint });
+                navigate("map");
 
                 if (window.innerWidth <= 720) {
                   document
@@ -371,7 +378,10 @@ export function Dashboard() {
 
             <CheckpointTimeline
               key={selectedRoute?.id ?? "empty"}
-              onCheckpointSelect={setFocusedCheckpoint}
+              onCheckpointSelect={(checkpoint) => {
+                setFocusedCheckpoint({ ...checkpoint });
+                navigate("map");
+              }}
               checkpoints={
                 selectedRoute?.checkpoints ?? []
               }
