@@ -60,12 +60,13 @@ export function JourneyShareDialog({
     }
   }
 
+  const publicOrigin = (import.meta.env.VITE_PUBLIC_APP_URL || window.location.origin).replace(/\/+$/, "");
   const url = result
-    ? `${window.location.origin}/#journey=${result.token}`
+    ? `${publicOrigin}/#journey=${result.token}`
     : "";
 
   const text = encodeURIComponent(
-    `View my GOtru journey plan: ${url}`,
+    `View my GOtru journey: ${url}`,
   );
 
   const number = phone.replace(/[\s()-]/g, "");
@@ -88,8 +89,8 @@ export function JourneyShareDialog({
   async function nativeShare() {
     try {
       await navigator.share({
-        title: "GOtru Journey Plan",
-        text: "View my read-only journey plan.",
+        title: "GOtru Journey",
+        text: "View my read-only journey.",
         url,
       });
     } catch (err) {
@@ -129,10 +130,10 @@ export function JourneyShareDialog({
       </div>
 
       <p className="vault-muted">
-        Anyone with the active link can view your saved journey
-        details, but cannot modify or delete your record.
+        Anyone with the active link can view your journey details and status, but cannot modify or delete your record.
       </p>
 
+      {/localhost|127\\.0\\.0\\.1/.test(publicOrigin) && <p className="vault-muted">This development link only works on your own device. Set VITE_PUBLIC_APP_URL to the deployed GOtru website to share externally.</p>}
       {!result ? (
         <>
           <p className="vault-muted">
