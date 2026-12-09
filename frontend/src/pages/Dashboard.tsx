@@ -388,6 +388,10 @@ export function Dashboard() {
         )}
 
         <footer className="dashboard-footer">
+          <nav className="legal-links" aria-label="Legal information">
+            <a href="#terms">Terms of Service</a>
+            <a href="#privacy">Privacy Policy</a>
+          </nav>
           <span>
             GOtru | Smarter routes. Safer journeys.
           </span>
