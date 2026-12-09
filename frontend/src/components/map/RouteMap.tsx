@@ -52,6 +52,7 @@ const EMPTY_DATA: FeatureCollection = {
 };
 
 interface RouteMapProps {
+  routeFocus?: number;
   routes?: AnalyzedRoute[];
   selectedRouteId?: string | null;
   recommendedRouteId?: string | null;
@@ -63,6 +64,7 @@ interface RouteMapProps {
 }
 
 export function RouteMap({
+  routeFocus = 0,
   frame,
   weatherVisible = true,
   allWeatherPoints,
@@ -88,6 +90,7 @@ export function RouteMap({
     routes,
     selectedRouteId,
     recommendedRouteId,
+    routeFocus,
     focusedCheckpoint,
     onRouteSelect,
   });
