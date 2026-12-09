@@ -78,6 +78,9 @@ export function DriverGate({ children }: { children: ReactNode }) {
           <><p role="alert">{session.error.message}</p><button className="vault-button" onClick={() => void session.refetch()}>Retry</button></>
         ) : (
           <form className="driver-auth-form" onSubmit={(event) => void submit(event)}>
+            {register && <label className="driver-ack"><input type="checkbox" required checked={ack} onChange={(event) => { setAck(event.target.checked); setError(""); }} /> I acknowledge this development preview and the draft legal documents.</label>}
+            {register && NEON_AUTH && <p className="driver-auth-subtitle" style={{ fontSize: 12 }}>Please tick the checkbox above before continuing with Google or email.</p>}
+            {error && <p className="vault-error" role="alert">{error}</p>}
             {NEON_AUTH && <>
               <button className="driver-google-button" type="button" disabled={busy} onClick={() => void googleSignIn()}>
                 <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true">
@@ -86,15 +89,14 @@ export function DriverGate({ children }: { children: ReactNode }) {
                   <path fill="#FBBC05" d="M12.5 27.4a12 12 0 0 1 0-6.8v-5.3H5.7a20 20 0 0 0 0 17.4z"/>
                   <path fill="#EA4335" d="M24 12.2c3 0 5.7 1 7.8 3l5.9-5.9A19 19 0 0 0 24 4 20 20 0 0 0 5.7 15.3l6.8 5.3c1.6-4.8 6.2-8.4 11.5-8.4z"/>
                 </svg>
-                Continue with Google
+                {busy ? "Connecting…" : "Continue with Google"}
               </button>
               <div className="driver-auth-divider">or continue with email</div>
             </>}
             {register && <label>Full name<input required maxLength={150} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} /></label>}
             <label>Email<input type="email" required maxLength={150} autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
             <label>Password<input type="password" required minLength={register ? 8 : 1} maxLength={128} autoComplete={register ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} /></label>
-            {register && <label className="driver-ack"><input type="checkbox" required checked={ack} onChange={(event) => setAck(event.target.checked)} /> I acknowledge this development preview and the draft legal documents.</label>}
-            {error && <p className="vault-error" role="alert">{error}</p>}
+            
             <button className="vault-button vault-primary" disabled={busy} type="submit">{busy ? "Please wait..." : register ? "Create account" : "Sign in"}</button>
             <button className="driver-auth-switch" type="button" disabled={busy} onClick={() => {setRegister(!register); setError(""); setPassword("");}}>{register ? "Already registered? Sign in" : "Create an account"}</button>
           </form>
