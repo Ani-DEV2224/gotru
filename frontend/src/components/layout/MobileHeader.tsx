@@ -1,3 +1,4 @@
+import { useTranslation } from "../../utils/language";
 import { LanguageSelector } from "../LanguageSelector";
 import { useQuery } from "@tanstack/react-query";
 
@@ -13,6 +14,7 @@ import { getHealth } from "../../services/api";
 import wordmark from "../../assets/brand/gotru-wordmark.webp";
 
 export function MobileHeader() {
+  const t = useTranslation();
   const health = useQuery({
     queryKey: ["health"],
     queryFn: ({ signal }) => getHealth(signal),
@@ -58,10 +60,10 @@ export function MobileHeader() {
 
           <span>
             {checking
-              ? "Connecting"
+              ? t("Connecting")
               : online
-                ? "API online"
-                : "API offline"}
+                ? t("API online")
+                : t("API offline")}
           </span>
           {!checking && <RefreshCw size={14} aria-hidden="true" />}
         </button>
