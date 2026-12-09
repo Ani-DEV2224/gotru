@@ -57,7 +57,7 @@ class JourneyPlan(models.Model):
     status = models.CharField(
         max_length=12, default="draft",
         choices=[("draft", "Draft"), ("active", "In progress"),
-                 ("completed", "Completed"), ("cancelled", "Cancelled")],
+                 ("paused", "Paused"), ("completed", "Completed"), ("cancelled", "Cancelled")],
     )
     started_at = models.DateTimeField(null=True, blank=True)
     finished_at = models.DateTimeField(null=True, blank=True)
@@ -75,7 +75,7 @@ class JourneyPlan(models.Model):
         ordering = ["-created_at", "-id"]
         constraints = [
             models.UniqueConstraint(
-                fields=["driver"], condition=models.Q(status="active"),
+                fields=["driver"], condition=models.Q(status__in=["active", "paused"]),
                 name="unique_active_driver_journey",
             ),
         ]
