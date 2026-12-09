@@ -1,3 +1,7 @@
+import { useQuery } from "@tanstack/react-query";
+import { DriverProfile } from "./DriverProfile";
+import { driverInitials } from "../utils/driverIdentity";
+import { DRIVER_ACCOUNTS, driverRequest, type Driver } from "../services/driverAccounts";
 import { JourneyShareDialog } from "../components/journeys/JourneyShareDialog";
 import type { NavigationSection } from "../components/layout/MobileNavigation";
 import type { JourneyInput } from "../services/journeys";
@@ -36,6 +40,9 @@ import {
 } from "../utils/formatters";
 
 export function Dashboard() {
+  const session = useQuery({ queryKey: ["driver-session"], queryFn: () => driverRequest<{ user: Driver | null }>("accounts/session"), enabled: DRIVER_ACCOUNTS, retry: false, staleTime: 60_000 });
+  const driver = DRIVER_ACCOUNTS ? session.data?.user : null;
+  const initials = driver ? driverInitials(driver.name, driver.email) : undefined;
   const [selectedRouteId, setSelectedRouteId] =
     useState<string | null>(null);
 
@@ -70,7 +77,7 @@ export function Dashboard() {
         risk: ".intelligence-column",
       };
 
-      if (section === "plan" || section === "history") {
+      if (section === "plan" || section === "history" || section === "profile") {
         window.scrollTo({ top: 0, behavior: "auto" });
         return;
       }
@@ -128,6 +135,7 @@ export function Dashboard() {
       <MobileHeader />
       <MobileNavigation
         active={navigation}
+        initials={initials}
         onNavigate={navigate}
       />
       <aside className="navigation-rail">
@@ -139,10 +147,10 @@ export function Dashboard() {
           type="button"
           className={
             "rail-item vault-rail-item " +
-            (navigation !== "history" ? "active" : "")
+            (navigation !== "history" && navigation !== "profile" ? "active" : "")
           }
           aria-label="Journey planner"
-          aria-pressed={navigation !== "history"}
+          aria-pressed={navigation !== "history" && navigation !== "profile"}
           title="Journey planner"
           onClick={() => navigate("plan")}
         >
@@ -165,15 +173,13 @@ export function Dashboard() {
           <span>History</span>
         </button>
 
-        <div className="rail-bottom">
-          <ShieldCheck size={20} />
-        </div>
+        {driver ? <button type="button" className={`rail-item vault-rail-item profile-rail-button ${navigation === "profile" ? "active" : ""}`} aria-label="Profile" title="My profile" aria-pressed={navigation === "profile"} onClick={() => navigate("profile")}><span className="driver-avatar">{initials}</span><span>Profile</span></button> : <div className="rail-bottom"><ShieldCheck size={20} /></div>}
       </aside>
 
       <div className="dashboard-workspace">
         <div
           className="planner-workspace"
-          hidden={navigation === "history"}
+          hidden={navigation === "history" || navigation === "profile"}
         >
         <div className="dashboard-desktop-heading">
           <Header />
@@ -386,6 +392,8 @@ export function Dashboard() {
             }}
           />
         )}
+
+        {navigation === "profile" && driver && <DriverProfile key={driver.id} driver={driver} />}
 
         <footer className="dashboard-footer">
           <nav className="legal-links" aria-label="Legal information">
