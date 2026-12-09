@@ -1,3 +1,5 @@
+import { DRIVER_ACCOUNTS, csrfHeaders } from "./driverAccounts";
+import { neonHeaders } from "./neonAuth";
 import type {
   HeatmapRequest,
   HeatmapResponse,
@@ -13,17 +15,22 @@ export async function getWeatherHeatmap(
   signal?: AbortSignal,
 ): Promise<HeatmapResponse> {
   const response = await fetch(
-    `${API_BASE_URL}/weather/heatmap/`,
+    `${DRIVER_ACCOUNTS ? "/api/v1" : API_BASE_URL}/weather/heatmap/`,
     {
       method: "POST",
+      credentials: "same-origin",
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
+        ...(DRIVER_ACCOUNTS ? { ...csrfHeaders(), ...await neonHeaders() } : {}),
       },
       body: JSON.stringify(request),
       signal,
     },
-  );
+  ).catch((error: unknown) => {
+    if (signal?.aborted) throw error;
+    throw new Error("Unable to reach the GOtru weather API. Check the backend connection and retry.");
+  });
 
   if (!response.ok) {
     const body = await response.json().catch(() => null);
