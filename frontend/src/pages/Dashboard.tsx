@@ -182,7 +182,7 @@ export function Dashboard() {
           hidden={navigation === "history" || navigation === "profile"}
         >
         <div className="dashboard-desktop-heading">
-          <Header />
+          <Header name={driver?.name} />
         </div>
 
         <div className="dashboard-mobile-heading">
