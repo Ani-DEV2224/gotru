@@ -1,5 +1,5 @@
-﻿import { useQuery } from "@tanstack/react-query";
-import { LockKeyhole } from "lucide-react";
+﻿import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { LockKeyhole, LogOut } from "lucide-react";
 
 import { Brand } from "../components/ui/Brand";
 import { JourneyDetails } from "../components/journeys/JourneyVault";
@@ -10,6 +10,7 @@ export function SharedJourneyPage({
 }: {
   token: string;
 }) {
+  const client = useQueryClient();
   const journey = useQuery({
     queryKey: ["shared-journey", token],
     queryFn: () => getSharedJourney(token),
@@ -18,6 +19,13 @@ export function SharedJourneyPage({
     gcTime: 0,
     refetchInterval: 30000,
   });
+
+  async function stopViewing() {
+    await client.cancelQueries({ queryKey: ["shared-journey", token] });
+    client.removeQueries({ queryKey: ["shared-journey", token] });
+    sessionStorage.setItem("gotru-intro-seen", "true");
+    window.location.replace(window.location.origin + "/?register=1");
+  }
 
   return (
     <main className="vault-shared-page">
@@ -50,6 +58,7 @@ export function SharedJourneyPage({
               {journey.data.origin} &rarr; {journey.data.destination}
             </h1>
 
+            <p className="vault-current" role="status">Status: {({ draft: "Planned", active: "In progress", paused: "Paused", completed: "Completed", cancelled: "Cancelled" })[journey.data.status ?? "draft"]}</p>
             <JourneyDetails journey={journey.data} />
 
             <p className="vault-muted">
@@ -61,10 +70,9 @@ export function SharedJourneyPage({
         )}
 
         <div className="vault-actions">
-          <a className="vault-button vault-primary"
-            href="/?planner=1">
-            Open GOtru journey planner
-          </a>
+          <button type="button" className="vault-button vault-primary" onClick={() => void stopViewing()}>
+            <LogOut size={16} /> Stop seeing this journey
+          </button>
         </div>
       </article>
     </main>
