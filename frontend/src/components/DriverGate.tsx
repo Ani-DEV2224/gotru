@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Brand } from "./ui/Brand";
 import { driverRequest, type Driver } from "../services/driverAccounts";
 import "../pages/LegalPage.css";
+import "./DriverGate.css";
 
 export function DriverGate({ children }: { children: ReactNode }) {
   const client = useQueryClient();
@@ -40,37 +41,16 @@ export function DriverGate({ children }: { children: ReactNode }) {
     }
   }
 
-  async function signOut() {
-    setBusy(true);
-    setError("");
-    try {
-      await driverRequest("accounts/logout", {});
-      client.clear();
-      client.setQueryData(["driver-session"], { user: null });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to sign out.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (session.data?.user) return (
-    <>
-      <header className="driver-session-bar">
-        <span>Signed in as {session.data.user.name}</span>
-        <button className="vault-button" disabled={busy} onClick={() => void signOut()}>Sign out</button>
-        {error && <p role="alert">{error}</p>}
-      </header>
-      {children}
-    </>
-  );
+  if (session.data?.user) return <>{children}</>;
 
   return (
-    <main className="legal-page">
+    <main className="driver-auth-page">
+      <aside className="driver-auth-intro"><Brand /><p className="section-eyebrow">WEATHER-AWARE ROUTING</p><h2>Smarter routes.<br />Safer journeys.</h2><p>Plan around the weather, compare truck routes and manage your journeys in one place.</p><div className="driver-auth-feature">Route intelligence <span>•</span> 48-hour forecasts <span>•</span> Journey Vault</div></aside>
       <article className="legal-card driver-auth-card">
-        <Brand />
+        <div className="driver-auth-mobile-brand"><Brand /></div>
+        <p className="section-eyebrow">DRIVER ACCOUNT</p>
         <h1>{register ? "Your journey starts here." : "Welcome back."}</h1>
-        <p className="legal-draft">Driver account preview · Email registration. Google, Facebook and WhatsApp are not connected yet.</p>
+        <p className="driver-auth-subtitle">{register ? "Create your driver account to get started." : "Sign in to continue your journey."}</p>
         {session.isPending ? <p>Connecting to GOtru...</p> : session.isError ? (
           <><p role="alert">{session.error.message}</p><button className="vault-button" onClick={() => void session.refetch()}>Retry</button></>
         ) : (
@@ -78,10 +58,10 @@ export function DriverGate({ children }: { children: ReactNode }) {
             {register && <label>Full name<input required maxLength={150} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} /></label>}
             <label>Email<input type="email" required maxLength={150} autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
             <label>Password<input type="password" required minLength={register ? 8 : 1} maxLength={128} autoComplete={register ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} /></label>
-            {register && <label className="driver-ack"><input type="checkbox" required checked={ack} onChange={(event) => setAck(event.target.checked)} /> I understand this is a development preview and have read the draft legal documents.</label>}
+            {register && <label className="driver-ack"><input type="checkbox" required checked={ack} onChange={(event) => setAck(event.target.checked)} /> I acknowledge this development preview and the draft legal documents.</label>}
             {error && <p className="vault-error" role="alert">{error}</p>}
             <button className="vault-button vault-primary" disabled={busy} type="submit">{busy ? "Please wait..." : register ? "Create account" : "Sign in"}</button>
-            <button className="vault-button" type="button" disabled={busy} onClick={() => {setRegister(!register); setError(""); setPassword("");}}>{register ? "Already registered? Sign in" : "Create an account"}</button>
+            <button className="driver-auth-switch" type="button" disabled={busy} onClick={() => {setRegister(!register); setError(""); setPassword("");}}>{register ? "Already registered? Sign in" : "Create an account"}</button>
           </form>
         )}
         <nav className="legal-links" aria-label="Legal information"><a href="#terms">Terms of Service</a><a href="#privacy">Privacy Policy</a></nav>
