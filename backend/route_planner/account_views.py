@@ -10,7 +10,11 @@ from django.db import IntegrityError, transaction
 from django.http import JsonResponse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_POST
+from rest_framework.authentication import SessionAuthentication
+from rest_framework.decorators import api_view, authentication_classes
+
+from .neon_authentication import NeonAuthentication
 
 
 def response(data, status=200):
@@ -37,11 +41,12 @@ def payload(request):
 
 @never_cache
 @ensure_csrf_cookie
-@require_GET
+@api_view(["GET"])
+@authentication_classes([NeonAuthentication, SessionAuthentication])
 def account_session(request):
     if not settings.GOTRU_DRIVER_ACCOUNTS:
         return response({"detail": "Accounts are not enabled."}, 404)
-    return response({"user": profile(request.user) if request.user.is_authenticated else None})
+    return response({"user": profile(request.user) if request.user and request.user.is_authenticated else None})
 
 
 @never_cache
@@ -105,14 +110,14 @@ def account_logout(request):
 
 
 @never_cache
-@csrf_protect
-@require_POST
+@api_view(["POST"])
+@authentication_classes([NeonAuthentication, SessionAuthentication])
 def account_profile(request):
     if not settings.GOTRU_DRIVER_ACCOUNTS:
         return response({"detail": "Accounts are not enabled."}, 404)
-    if not request.user.is_authenticated:
+    if not request.user or not request.user.is_authenticated:
         return response({"detail": "Sign in first."}, 401)
-    name = payload(request).get("name")
+    name = request.data.get("name")
     if not isinstance(name, str) or not name.strip() or len(name.strip()) > 150:
         return response({"detail": "Enter a valid full name."}, 400)
     request.user.first_name = name.strip()
