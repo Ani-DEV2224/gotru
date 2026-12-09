@@ -149,7 +149,7 @@ export function JourneyVault({
           JOURNEY MANAGEMENT
         </p>
 
-        <h1><History size={30} /> Journey Vault</h1>
+        <h1><History size={30} /> Journey History</h1>
 
         <p>
           View and share your automatically saved journey plans.
