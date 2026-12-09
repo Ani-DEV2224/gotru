@@ -4,6 +4,7 @@ import { Brand } from "./ui/Brand";
 import { driverRequest, type Driver } from "../services/driverAccounts";
 import "../pages/LegalPage.css";
 import "./DriverGate.css";
+import { getNeonAuth, NEON_AUTH } from "../services/neonAuth";
 
 export function DriverGate({ children }: { children: ReactNode }) {
   const client = useQueryClient();
@@ -20,6 +21,28 @@ export function DriverGate({ children }: { children: ReactNode }) {
   const [ack, setAck] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  async function googleSignIn() {
+    if (busy) return;
+    if (register && !ack) {
+      setError("Please acknowledge the development preview before continuing.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const auth = await getNeonAuth();
+      const result = await auth.signIn.social({
+        provider: "google",
+        callbackURL: window.location.origin + "/",
+      });
+      if (result.error) throw new Error(result.error.message || "Google sign-in failed.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Google sign-in failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -55,6 +78,18 @@ export function DriverGate({ children }: { children: ReactNode }) {
           <><p role="alert">{session.error.message}</p><button className="vault-button" onClick={() => void session.refetch()}>Retry</button></>
         ) : (
           <form className="driver-auth-form" onSubmit={(event) => void submit(event)}>
+            {NEON_AUTH && <>
+              <button className="driver-google-button" type="button" disabled={busy} onClick={() => void googleSignIn()}>
+                <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true">
+                  <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.2H24v8h11a9.4 9.4 0 0 1-4.1 6.2v5.2h6.6c3.9-3.6 6.1-8.8 6.1-15.2z"/>
+                  <path fill="#34A853" d="M24 44c5.5 0 10.2-1.8 13.6-4.9l-6.6-5.2c-1.8 1.2-4.2 1.9-7 1.9-5.3 0-9.9-3.6-11.5-8.4H5.7v5.3A20 20 0 0 0 24 44z"/>
+                  <path fill="#FBBC05" d="M12.5 27.4a12 12 0 0 1 0-6.8v-5.3H5.7a20 20 0 0 0 0 17.4z"/>
+                  <path fill="#EA4335" d="M24 12.2c3 0 5.7 1 7.8 3l5.9-5.9A19 19 0 0 0 24 4 20 20 0 0 0 5.7 15.3l6.8 5.3c1.6-4.8 6.2-8.4 11.5-8.4z"/>
+                </svg>
+                Continue with Google
+              </button>
+              <div className="driver-auth-divider">or continue with email</div>
+            </>}
             {register && <label>Full name<input required maxLength={150} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} /></label>}
             <label>Email<input type="email" required maxLength={150} autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
             <label>Password<input type="password" required minLength={register ? 8 : 1} maxLength={128} autoComplete={register ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} /></label>
