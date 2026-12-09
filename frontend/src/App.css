@@ -2017,3 +2017,11 @@ input[type="datetime-local"]
   }
 }
 
+
+/* Language control: in-flow, keyboard accessible, no floating overlay. */
+.gotru-language { position:relative; display:inline-flex; flex:0 0 auto; align-items:center; justify-content:center; gap:7px; min-height:36px; padding:0 10px; border:1px solid #334155; border-radius:9px; color:#d5e4f2; background:#111d2b; cursor:pointer; font-size:12px; font-weight:600; }
+.gotru-language:hover,.gotru-language:focus-within { border-color:#38bdf8; color:#38bdf8; }
+.gotru-language:focus-within { outline:2px solid #38bdf8; outline-offset:2px; }
+.gotru-language select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+.gotru-language option { background:#111d2b; color:#e2e8f0; }
+@media(max-width:720px) { .gotru-language { min-height:32px; padding:0 7px; gap:4px; } .mobile-header-inner { gap:8px; } }
