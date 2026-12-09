@@ -47,7 +47,11 @@ class NeonAuthentication(BaseAuthentication):
         user_model = get_user_model()
         user, _ = user_model.objects.get_or_create(
             username="neon:" + identity,
-            defaults={"password": "!"},
+            defaults={
+                "password": "!",
+                "first_name": str(claims.get("name") or "")[:150],
+                "email": str(claims.get("email") or "")[:254],
+            },
         )
         if not user.is_active:
             raise AuthenticationFailed("Driver account is disabled.")
