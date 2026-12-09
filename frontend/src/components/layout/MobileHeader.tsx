@@ -1,3 +1,4 @@
+import { LanguageSelector } from "../LanguageSelector";
 import { useQuery } from "@tanstack/react-query";
 
 import {
@@ -34,6 +35,7 @@ export function MobileHeader() {
           className="mobile-brand-logo"
         />
 
+        <LanguageSelector />
         <button
           type="button"
           disabled={checking}
