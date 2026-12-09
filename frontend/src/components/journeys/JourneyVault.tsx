@@ -18,6 +18,7 @@ import {
   revokeShare,
 } from "../../services/journeys";
 
+import { DRIVER_ACCOUNTS } from "../../services/driverAccounts";
 import type { SharedJourney } from "../../services/journeys";
 
 import "./JourneyVault.css";
@@ -223,6 +224,8 @@ export function JourneyVault({
               {journey.destination}
             </h3>
 
+            {DRIVER_ACCOUNTS && <p className="vault-current">Status: {({ draft: "Planned", active: "In progress", paused: "Paused", completed: "Completed", cancelled: "Cancelled" })[journey.status ?? "draft"]}</p>}
+            {journey.finished_at && <p className="vault-muted">Ended: {new Date(journey.finished_at).toLocaleString()}</p>}
             {journey.id === currentJourneyId && (
               <p className="vault-current">Current journey</p>
             )}
@@ -262,7 +265,7 @@ export function JourneyVault({
               <button
                 type="button"
                 className="vault-button vault-danger"
-                disabled={busy}
+                disabled={busy || journey.status === "active" || journey.status === "paused" || (DRIVER_ACCOUNTS && journey.status === "cancelled")}
                 onClick={() => removeJourney(journey.id)}
               >
                 <Trash2 size={16} /> Delete
@@ -273,8 +276,7 @@ export function JourneyVault({
       </div>
 
       <p className="vault-muted">
-        Your history is private to this browser. Clearing site
-        storage may remove your access. These are saved journey
+        {DRIVER_ACCOUNTS ? "Your history is private to your driver account." : "Your history is private to this browser. Clearing site storage may remove your access."} These are saved journey
         plans, not live GPS tracking or historical weather maps.
       </p>
     </section>
