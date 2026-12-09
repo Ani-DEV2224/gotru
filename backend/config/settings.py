@@ -338,3 +338,16 @@ if GOTRU_USE_NEON:
 
     DATABASES["default"] = database_config
 
+
+# Local driver-account preview. Keep the assessment release unchanged.
+GOTRU_DRIVER_ACCOUNTS = DEBUG and os.getenv("GOTRU_DRIVER_ACCOUNTS", "False").lower() == "true"
+if GOTRU_DRIVER_ACCOUNTS:
+    CSRF_TRUSTED_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    AUTH_PASSWORD_VALIDATORS = [
+        {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+        {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+        {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+        {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+    ]
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
