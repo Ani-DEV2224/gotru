@@ -1,4 +1,5 @@
 import hashlib
+import math
 import re
 import secrets
 from datetime import timedelta
@@ -27,6 +28,8 @@ class JourneyPlanSerializer(serializers.ModelSerializer):
     checkpoint_interval_miles = serializers.ChoiceField(choices=[10, 25, 50])
     load_weight_lb = serializers.FloatField(min_value=0, max_value=200000)
     sharing_active = serializers.SerializerMethodField()
+    destination_latitude = serializers.FloatField(min_value=-90, max_value=90, required=False, allow_null=True)
+    destination_longitude = serializers.FloatField(min_value=-180, max_value=180, required=False, allow_null=True)
 
     class Meta:
         model = JourneyPlan
@@ -34,6 +37,7 @@ class JourneyPlanSerializer(serializers.ModelSerializer):
             "id", "origin", "destination", "departure_time", "load_weight_lb",
             "checkpoint_interval_miles", "notes", "created_at", "sharing_active",
             "share_expires_at", "status", "started_at", "finished_at",
+            "destination_latitude", "destination_longitude",
         )
         read_only_fields = ("id", "created_at", "sharing_active", "share_expires_at",
                             "status", "started_at", "finished_at")
@@ -47,6 +51,11 @@ class JourneyPlanSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         if attrs["origin"].casefold() == attrs["destination"].casefold():
             raise serializers.ValidationError("Choose different locations.")
+        lat, lon = attrs.get("destination_latitude"), attrs.get("destination_longitude")
+        if (lat is None) != (lon is None):
+            raise serializers.ValidationError("Provide both destination coordinates.")
+        if lat is not None and not (math.isfinite(lat) and math.isfinite(lon)):
+            raise serializers.ValidationError("Invalid destination coordinates.")
         return attrs
 
 
@@ -98,7 +107,9 @@ def journeys(request):
             get_user_model().objects.select_for_update().get(pk=request.user.pk)
             if records.filter(status__in=["active", "paused"]).exists():
                 return private_response({"detail": "Finish or cancel your current trip before planning another. Resume a paused trip first."}, 409)
-            item = serializer.save(driver=request.user, owner_digest="")
+            if serializer.validated_data.get("destination_latitude") is None:
+                return private_response({"detail": "Destination coordinates are required to initialize a trip."}, 400)
+            item = serializer.save(driver=request.user, owner_digest="", status="active", started_at=timezone.now())
     else:
         item = serializer.save(owner_digest=owner_digest(request))
     return private_response(JourneyPlanSerializer(item).data, 201)
@@ -152,7 +163,7 @@ def shared_journey(request):
     if item is None:
         return private_response({"detail": "Shared journey unavailable."}, 404)
     data = dict(JourneyPlanSerializer(item).data)
-    for field in ("id", "sharing_active", "share_expires_at"):
+    for field in ("id", "sharing_active", "share_expires_at", "destination_latitude", "destination_longitude"):
         data.pop(field, None)
     return private_response(data)
 
@@ -191,7 +202,31 @@ def journey_transition(request, journey_id):
                 if item.departure_time > now:
                     return private_response({"detail": "Trip departure is in the future."}, 409)
                 item.started_at = now
-            elif operation in ("complete", "cancel"):
+            elif operation == "complete":
+                if item.departure_time > now:
+                    return private_response({"detail": "The planned departure time has not arrived."}, 409)
+                if item.destination_latitude is None or item.destination_longitude is None:
+                    return private_response({"detail": "Destination coordinates unavailable."}, 409)
+                try:
+                    lat = float(request.data["latitude"])
+                    lon = float(request.data["longitude"])
+                    accuracy = float(request.data["accuracy"])
+                except (KeyError, TypeError, ValueError, OverflowError):
+                    return private_response({"detail": "Arrival location is required."}, 400)
+                if not all(map(math.isfinite, (lat, lon, accuracy))) or not (
+                    -90 <= lat <= 90 and -180 <= lon <= 180 and 0 < accuracy <= 100
+                ):
+                    return private_response({"detail": "Accurate arrival location is required."}, 400)
+                dlat = math.radians(lat - item.destination_latitude)
+                dlon = math.radians(lon - item.destination_longitude)
+                a = math.sin(dlat / 2)**2 + math.cos(math.radians(lat)) * math.cos(
+                    math.radians(item.destination_latitude)
+                ) * math.sin(dlon / 2)**2
+                distance = 6371000 * 2 * math.asin(math.sqrt(min(1, max(0, a))))
+                if distance + accuracy > 200:
+                    return private_response({"detail": "Destination has not been reached."}, 409)
+                item.finished_at = now
+            elif operation == "cancel":
                 item.finished_at = now
             item.status = target
             item.save(update_fields=["status", "started_at", "finished_at"])
