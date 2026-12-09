@@ -1,4 +1,3 @@
-import type { JourneyInput } from "../../services/journeys";
 import { WeightStepper } from "./WeightStepper";
 import { useState } from "react";
 
@@ -27,7 +26,6 @@ interface TripPlannerProps {
   error?: string | null;
   onSubmit: (
     request: TripRequest,
-    journey: JourneyInput,
   ) => void;
 }
 
@@ -171,14 +169,7 @@ export function TripPlanner({
       checkpoint_interval_miles: interval,
     };
 
-    onSubmit(request, {
-      origin: origin.label,
-      destination: destination.label,
-      departure_time: request.departure_time,
-      load_weight_lb: request.load_weight_lb,
-      checkpoint_interval_miles: interval,
-      notes: "",
-    });
+    onSubmit(request);
   }
 
   return (
@@ -187,7 +178,7 @@ export function TripPlanner({
         <Navigation size={19} />
 
         <div>
-          <h2>Trip planner</h2>
+          <h2>Journey planner</h2>
 
           <p>Plan a weather-aware journey</p>
         </div>
@@ -308,10 +299,6 @@ export function TripPlanner({
           </div>
         )}
 
-        <p className="planner-field-note">
-          Successfully analyzed journey plans are automatically
-          saved to your private Journey Vault.
-        </p>
 
         <button
           type="submit"
