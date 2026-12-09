@@ -102,3 +102,19 @@ def account_login(request):
 def account_logout(request):
     logout(request)
     return response({"user": None})
+
+
+@never_cache
+@csrf_protect
+@require_POST
+def account_profile(request):
+    if not settings.GOTRU_DRIVER_ACCOUNTS:
+        return response({"detail": "Accounts are not enabled."}, 404)
+    if not request.user.is_authenticated:
+        return response({"detail": "Sign in first."}, 401)
+    name = payload(request).get("name")
+    if not isinstance(name, str) or not name.strip() or len(name.strip()) > 150:
+        return response({"detail": "Enter a valid full name."}, 400)
+    request.user.first_name = name.strip()
+    request.user.save(update_fields=["first_name"])
+    return response({"user": profile(request.user)})
