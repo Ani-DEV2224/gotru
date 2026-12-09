@@ -1,3 +1,4 @@
+import { useTranslation } from "../utils/language";
 import type { NavigationSection } from "../components/layout/MobileNavigation";
 import { JourneyAlerts } from "../components/weather/JourneyAlerts";
 import { MobileHeader } from "../components/layout/MobileHeader";
@@ -31,6 +32,7 @@ import {
 } from "../utils/formatters";
 
 export function Dashboard() {
+  const t = useTranslation();
   const [selectedRouteId, setSelectedRouteId] =
     useState<string | null>(null);
 
@@ -125,13 +127,13 @@ export function Dashboard() {
             "rail-item vault-rail-item " +
             (navigation === "plan" ? "active" : "")
           }
-          aria-label="Journey planner"
+          aria-label={t("Journey planner")}
           aria-pressed={navigation === "plan"}
-          title="Journey planner"
+          title={t("Journey planner")}
           onClick={() => navigate("plan")}
         >
           <Navigation size={22} strokeWidth={1.8} />
-          <span>Plan</span>
+          <span>{t("Plan")}</span>
         </button>
 
         <div className="rail-bottom">
@@ -149,11 +151,11 @@ export function Dashboard() {
 
         <div className="dashboard-mobile-heading">
           <p className="section-eyebrow">
-            Route intelligence platform
+            {t("Route intelligence platform")}
           </p>
-          <h1>Journey Planner</h1>
+          <h1>{t("Journey Planner")}</h1>
           <p className="mobile-heading-description">
-            Smarter routes. Safer journeys.
+            {t("Smarter routes. Safer journeys.")}
           </p>
         </div>
 
@@ -163,7 +165,7 @@ export function Dashboard() {
         >
           <MetricCard
             icon={Route}
-            label="Route distance"
+            label={t("Route distance")}
             value={
               selectedRoute
                 ? formatDistance(
@@ -173,14 +175,14 @@ export function Dashboard() {
             }
             description={
               selectedRoute
-                ? "Selected route distance"
-                : "Awaiting route analysis"
+                ? t("Selected route distance")
+                : t("Awaiting route analysis")
             }
           />
 
           <MetricCard
             icon={Clock3}
-            label="Travel duration"
+            label={t("Travel duration")}
             value={
               selectedRoute
                 ? formatDuration(
@@ -188,13 +190,13 @@ export function Dashboard() {
                   )
                 : "--"
             }
-            description="Estimated journey time"
+            description={t("Estimated journey time")}
             accent="orange"
           />
 
           <MetricCard
             icon={ShieldCheck}
-            label="Weather risk"
+            label={t("Weather risk")}
             value={
               summary
                 ? `${summary.average_risk.toFixed(2)}/5`
@@ -203,8 +205,8 @@ export function Dashboard() {
             description={
               selectedRoute &&
               !selectedRoute.weather_complete
-                ? "Incomplete forecast"
-                : "Forecast-based risk score"
+                ? t("Incomplete forecast")
+                : t("Forecast-based risk score")
             }
             accent={
               !summary
@@ -223,7 +225,7 @@ export function Dashboard() {
 
           <MetricCard
             icon={MapPin}
-            label="Checkpoints"
+            label={t("Checkpoints")}
             value={
               selectedRoute
                 ? String(
@@ -231,7 +233,7 @@ export function Dashboard() {
                   )
                 : "--"
             }
-            description="Weather sampling locations"
+            description={t("Weather sampling locations")}
             accent="purple"
           />
         </section>
@@ -310,8 +312,7 @@ export function Dashboard() {
           </span>
 
           <span>
-            Forecast-based guidance is not a
-            guarantee of road safety.
+            {t("Forecast-based guidance is not a guarantee of road safety.")}
           </span>
         </footer>
       </div>
