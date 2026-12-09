@@ -37,6 +37,7 @@ const riskLevels = [
 ];
 
 interface WeatherMapPanelProps {
+  routeFocus?: number;
   analysis?: RouteAnalysisResponse | null;
   selectedRouteId?: string | null;
   focusedCheckpoint?: RouteCheckpoint | null;
@@ -44,6 +45,7 @@ interface WeatherMapPanelProps {
 }
 
 export function WeatherMapPanel({
+  routeFocus = 0,
   analysis = null,
   selectedRouteId = null,
   focusedCheckpoint = null,
@@ -165,10 +167,14 @@ export function WeatherMapPanel({
               ? "Loading..."
               : routes.length
                 ? weather.error ? "Retry weather" : weather.forecast ? "Refresh weather" : "Load weather corridor"
-                : "Test live weather"}
+                : "Check live weather"}
           </button>
         )}
       </div>
+
+      {!analysis && !weather.forecast && canLoadWeather && (
+        <p className="map-layer-description">Preview real forecasts for Chicago, South Bend and Detroit. Analyze a journey to load weather along your own route.</p>
+      )}
 
       {weather.error && (
         <div className="weather-error" role="alert">
@@ -245,6 +251,7 @@ export function WeatherMapPanel({
       <Suspense fallback={<MapLoadingSkeleton />}>
         <LazyRouteMap
         routes={routes}
+        routeFocus={routeFocus}
         selectedRouteId={selectedRouteId}
         recommendedRouteId={recommendedRouteId}
         focusedCheckpoint={focusedCheckpoint}
