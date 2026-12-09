@@ -63,6 +63,8 @@ class JourneyPlan(models.Model):
     finished_at = models.DateTimeField(null=True, blank=True)
     origin = models.CharField(max_length=200)
     destination = models.CharField(max_length=200)
+    destination_latitude = models.FloatField(null=True, blank=True)
+    destination_longitude = models.FloatField(null=True, blank=True)
     departure_time = models.DateTimeField()
     load_weight_lb = models.FloatField()
     checkpoint_interval_miles = models.PositiveSmallIntegerField()
