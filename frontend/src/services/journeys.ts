@@ -9,6 +9,8 @@ const API_BASE = (
 export interface JourneyInput {
   origin: string;
   destination: string;
+  destination_latitude?: number | null;
+  destination_longitude?: number | null;
   departure_time: string;
   load_weight_lb: number;
   checkpoint_interval_miles: number;
@@ -148,8 +150,8 @@ export function getSharedJourney(token: string) {
   );
 }
 
-export function transitionJourney(id: string, operation: "start" | "pause" | "resume" | "complete" | "cancel") {
+export function transitionJourney(id: string, operation: "start" | "pause" | "resume" | "complete" | "cancel", arrival?: { latitude: number; longitude: number; accuracy: number }) {
   return request<JourneyPlan>(`journeys/${id}/transition`, {
-    method: "POST", body: JSON.stringify({ operation }),
+    method: "POST", body: JSON.stringify({ operation, ...arrival }),
   });
 }
