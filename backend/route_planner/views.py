@@ -6,6 +6,7 @@ from rest_framework.decorators import api_view, authentication_classes, throttle
 from rest_framework.response import Response
 
 from .domain.geography import Coordinate
+from .models import JourneyPlan
 from .neon_authentication import NeonAuthentication
 from .serializers import (
     HeatmapRequestSerializer,
@@ -160,6 +161,11 @@ def route_analysis(request):
         request.user and request.user.is_authenticated
     ):
         return Response({"detail": "Sign in to plan a journey."}, status=401)
+
+    if settings.GOTRU_DRIVER_ACCOUNTS and JourneyPlan.objects.filter(
+        driver=request.user, status__in=["active", "paused"],
+    ).exists():
+        return Response({"detail": "Finish or cancel your current trip before planning another. Resume a paused trip first."}, status=409)
 
     serializer = RouteAnalysisSerializer(data=request.data)
 
