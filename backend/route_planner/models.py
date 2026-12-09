@@ -1,5 +1,6 @@
 import uuid
 
+from django.conf import settings
 from django.db import models
 
 
@@ -49,6 +50,17 @@ class JourneyPlan(models.Model):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     owner_digest = models.CharField(max_length=64, db_index=True)
+    driver = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.CASCADE, related_name="journeys",
+    )
+    status = models.CharField(
+        max_length=12, default="draft",
+        choices=[("draft", "Draft"), ("active", "In progress"),
+                 ("completed", "Completed"), ("cancelled", "Cancelled")],
+    )
+    started_at = models.DateTimeField(null=True, blank=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
     origin = models.CharField(max_length=200)
     destination = models.CharField(max_length=200)
     departure_time = models.DateTimeField()
@@ -61,3 +73,9 @@ class JourneyPlan(models.Model):
 
     class Meta:
         ordering = ["-created_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["driver"], condition=models.Q(status="active"),
+                name="unique_active_driver_journey",
+            ),
+        ]
