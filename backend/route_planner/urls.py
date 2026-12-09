@@ -1,6 +1,7 @@
 from django.urls import path
 
-from .journey_views import journey_delete, journey_share, journeys, shared_journey
+from .account_views import account_login, account_logout, account_register, account_session
+from .journey_views import journey_delete, journey_share, journey_transition, journeys, shared_journey
 from .views import (
     health_check,
     location_search,
@@ -12,6 +13,11 @@ app_name = "route_planner"
 
 
 urlpatterns = [
+    path("accounts/session/", account_session),
+    path("accounts/register/", account_register),
+    path("accounts/login/", account_login),
+    path("accounts/logout/", account_logout),
+    path("journeys/<uuid:journey_id>/transition/", journey_transition),
     path("journeys/", journeys, name="journeys"),
     path("journeys/<uuid:journey_id>/", journey_delete, name="journey-delete"),
     path("journeys/<uuid:journey_id>/share/", journey_share, name="journey-share"),
