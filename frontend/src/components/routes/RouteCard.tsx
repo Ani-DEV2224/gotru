@@ -1,3 +1,4 @@
+import { useTranslation } from "../../utils/language";
 import {
   CheckCircle2,
   Clock3,
@@ -29,6 +30,7 @@ export function RouteCard({
   recommended,
   onSelect,
 }: RouteCardProps) {
+  const t = useTranslation();
   const summary = route.risk_summary;
 
   const breakdown = summary
@@ -150,7 +152,7 @@ export function RouteCard({
 
       {route.travel_allowed === false && (
         <span className="route-restriction">
-          No Travel conditions detected
+          {t("No Travel conditions detected")}
         </span>
       )}
 
