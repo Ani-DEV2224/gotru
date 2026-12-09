@@ -1,13 +1,7 @@
 import { Brand } from "../components/ui/Brand";
 import "./LegalPage.css";
 
-export type LegalDocument = "terms" | "privacy";
-
-export function legalDocumentFromHash(hash: string): LegalDocument | null {
-  if (hash === "#terms") return "terms";
-  if (hash === "#privacy") return "privacy";
-  return null;
-}
+import type { LegalDocument } from "../utils/legalRoutes";
 
 const terms = [
   ["About GOtru", "GOtru is a weather-aware truck route planning and decision-support application. It is not an emergency service, a certified navigation system, or a substitute for professional driver judgment."],
