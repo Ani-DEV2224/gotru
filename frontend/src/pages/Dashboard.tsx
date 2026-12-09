@@ -85,13 +85,13 @@ export function Dashboard() {
         setArrival(true);
         void queryClient.invalidateQueries({ queryKey: ["journey-vault"] });
       }).catch(error => { if (!disposed) setLocationNotice(error instanceof Error ? error.message : "Arrival verification failed."); }).finally(() => { arrivalPending.current = false; });
-    }, () => { if (!disposed) setLocationNotice("Enable location access to detect arrival automatically. Your trip will remain active."); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+    }, () => { if (!disposed) setLocationNotice("Enable location access to detect arrival automatically. Your journey will remain active."); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
     return () => { disposed = true; navigator.geolocation.clearWatch(watch); };
   }, [activeId, destinationLat, destinationLon, departureTime, queryClient]);
 
   async function changeTrip(item: JourneyPlan, operation: Parameters<typeof transitionJourney>[1]) {
     if (transitionBusy) return;
-    if (operation === "cancel" && !window.confirm("Cancel this trip? It will remain in your journey history.")) return;
+    if (operation === "cancel" && !window.confirm("Cancel this journey? It will remain in your journey history.")) return;
     setTransitionBusy(true);
     setTripNotice("");
     try {
@@ -100,7 +100,7 @@ export function Dashboard() {
         old?.map(record => record.id === updated.id ? updated : record) ?? [updated]);
       await queryClient.invalidateQueries({ queryKey: ["journey-vault"] });
     } catch (error) {
-      setTripNotice(error instanceof Error ? error.message : "Unable to update trip.");
+      setTripNotice(error instanceof Error ? error.message : "Unable to update journey.");
     } finally {
       setTransitionBusy(false);
     }
@@ -116,9 +116,9 @@ export function Dashboard() {
     useState<string | null>(null);
 
   const currentJourneyId =
-    trip.savedJourneyId === removedJourneyId
+    unfinished?.id ?? (trip.savedJourneyId === removedJourneyId
       ? null
-      : trip.savedJourneyId;
+      : trip.savedJourneyId);
   const managedTrip = unfinished ?? history.data?.find(item => item.id === currentJourneyId) ?? history.data?.find(item => item.status === "draft");
 
   function navigate(section: NavigationSection) {
@@ -160,7 +160,7 @@ export function Dashboard() {
     journey: JourneyInput,
   ) {
     if (DRIVER_ACCOUNTS && (unfinished || !history.isSuccess || transitionBusy)) {
-      setTripNotice(unfinished?.status === "paused" ? "You have a paused trip. Resume and complete it, or cancel it before planning another trip." : unfinished ? "Complete or cancel your current trip before planning another." : "Unable to verify current trip status. Retry after journey history loads.");
+      setTripNotice(unfinished?.status === "paused" ? "You have a paused journey. Resume and complete it, or cancel it before planning another journey." : unfinished ? "Complete or cancel your current journey before planning another." : "Unable to verify current journey status. Retry after journey history loads.");
       return;
     }
     setTripNotice("");
@@ -225,7 +225,7 @@ export function Dashboard() {
           }
           aria-label="Journey history"
           aria-pressed={navigation === "history"}
-          title="Journey Vault"
+          title="Journey History"
           onClick={() => navigate("history")}
         >
           <History size={22} strokeWidth={1.8} />
@@ -255,18 +255,18 @@ export function Dashboard() {
         </div>
 
         {DRIVER_ACCOUNTS && (
-          <section className="dashboard-panel" style={{ padding: 16, marginBottom: 16 }} aria-label="Trip controls">
+          <section className="dashboard-panel" style={{ padding: 16, marginBottom: 16 }} aria-label="Journey controls">
             {history.isError && <p role="alert" className="vault-error">{history.error.message} <button className="vault-button" onClick={() => void history.refetch()}>Retry</button></p>}
             {managedTrip && <>
-              <p className="section-eyebrow">CURRENT TRIP · {managedTrip.status === "active" ? "IN PROGRESS" : (managedTrip.status ?? "draft").toUpperCase()}</p>
+              <p className="section-eyebrow">CURRENT JOURNEY · {managedTrip.status === "active" ? "IN PROGRESS" : (managedTrip.status ?? "draft").toUpperCase()}</p>
               <h2>{managedTrip.origin} → {managedTrip.destination}</h2>
-              {unfinished && <p className="vault-muted">Complete or cancel this trip before planning another. {unfinished.status === "paused" && "Resume the trip when ready."}</p>}
+              {unfinished && <p className="vault-muted">Complete or cancel this trip before planning another. {unfinished.status === "paused" && "Resume the journey when ready."}</p>}
               <div className="vault-actions">
                 {managedTrip.status === "active" && <>
-                  <button type="button" className="vault-button" disabled={transitionBusy} onClick={() => void changeTrip(managedTrip, "pause")}>Pause trip</button>
+                  <button type="button" className="vault-button" disabled={transitionBusy} onClick={() => void changeTrip(managedTrip, "pause")}>Pause Journey</button>
                 </>}
-                {managedTrip.status === "paused" && <button type="button" className="vault-button vault-primary" disabled={transitionBusy} onClick={() => void changeTrip(managedTrip, "resume")}>Resume trip</button>}
-                {["draft", "active", "paused"].includes(managedTrip.status ?? "draft") && <button type="button" className="vault-button vault-danger" disabled={transitionBusy} onClick={() => void changeTrip(managedTrip, "cancel")}>Cancel trip</button>}
+                {managedTrip.status === "paused" && <button type="button" className="vault-button vault-primary" disabled={transitionBusy} onClick={() => void changeTrip(managedTrip, "resume")}>Resume Journey</button>}
+                {["draft", "active", "paused"].includes(managedTrip.status ?? "draft") && <button type="button" className="vault-button vault-danger" disabled={transitionBusy} onClick={() => void changeTrip(managedTrip, "cancel")}>Cancel Journey</button>}
               </div>
             </>}
             {unfinished && locationNotice && <p role="status" className="vault-muted">{locationNotice}</p>}
@@ -353,7 +353,7 @@ export function Dashboard() {
           />
         </section>
 
-        {analysis && (
+        {(analysis || unfinished) && (
           <section
             className="current-journey-actions"
             aria-label="Current journey sharing"
@@ -389,7 +389,7 @@ export function Dashboard() {
               }}
             >
               <Share2 size={18} />
-              Share current journey
+              Share Journey
             </button>
           </section>
         )}
@@ -498,7 +498,7 @@ export function Dashboard() {
           </span>
         </footer>
       </div>
-      {arrival && <div role="dialog" aria-modal="true" aria-label="Trip completed" style={{ position: "fixed", inset: 0, zIndex: 9999, display: "grid", placeItems: "center", background: "#000b", padding: 20 }}><section className="dashboard-panel" style={{ padding: 28, maxWidth: 420 }}><ShieldCheck size={42} /><h2>Congratulations!</h2><p>You have completed your trip. Your journey has been saved to history.</p><button type="button" className="vault-button vault-primary" onClick={() => setArrival(false)}>Continue</button></section></div>}
+      {arrival && <div role="dialog" aria-modal="true" aria-label="Journey completed" style={{ position: "fixed", inset: 0, zIndex: 9999, display: "grid", placeItems: "center", background: "#000b", padding: 20 }}><section className="dashboard-panel" style={{ padding: 28, maxWidth: 420 }}><ShieldCheck size={42} /><h2>Congratulations!</h2><p>You have completed your journey. Your journey has been saved to history.</p><button type="button" className="vault-button vault-primary" onClick={() => setArrival(false)}>Continue</button></section></div>}
       {shareJourneyId && (
         <JourneyShareDialog
           key={shareJourneyId}
