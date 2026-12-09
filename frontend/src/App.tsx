@@ -1,4 +1,5 @@
-﻿import { useCallback, useState } from "react";
+import { SharedJourneyPage } from "./pages/SharedJourneyPage";
+import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
 import { IntroScreen } from "./components/landing/IntroScreen";
@@ -9,6 +10,25 @@ import "./styles/responsive.css";
 import "./styles/glass.css";
 
 function App() {
+  const [sharedToken, setSharedToken] = useState(
+    () => new URLSearchParams(window.location.hash.slice(1))
+      .get("journey"),
+  );
+
+  useEffect(() => {
+    function updateSharedToken() {
+      setSharedToken(
+        new URLSearchParams(window.location.hash.slice(1))
+          .get("journey"),
+      );
+    }
+
+    window.addEventListener("hashchange", updateSharedToken);
+
+    return () => {
+      window.removeEventListener("hashchange", updateSharedToken);
+    };
+  }, []);
   const [showIntro, setShowIntro] = useState(
     () => sessionStorage.getItem("gotru-intro-seen") !== "true",
   );
@@ -17,6 +37,10 @@ function App() {
     sessionStorage.setItem("gotru-intro-seen", "true");
     setShowIntro(false);
   }, []);
+
+  if (sharedToken !== null) {
+    return <SharedJourneyPage token={sharedToken} />;
+  }
 
   return (
     <AnimatePresence mode="wait">

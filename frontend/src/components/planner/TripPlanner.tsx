@@ -1,4 +1,5 @@
-﻿import { WeightStepper } from "./WeightStepper";
+import type { JourneyInput } from "../../services/journeys";
+import { WeightStepper } from "./WeightStepper";
 import { useState } from "react";
 
 import type { FormEvent } from "react";
@@ -24,7 +25,10 @@ import type {
 interface TripPlannerProps {
   loading?: boolean;
   error?: string | null;
-  onSubmit: (request: TripRequest) => void;
+  onSubmit: (
+    request: TripRequest,
+    journey: JourneyInput,
+  ) => void;
 }
 
 function defaultDeparture(): string {
@@ -148,7 +152,7 @@ export function TripPlanner({
       return;
     }
 
-    onSubmit({
+    const request: TripRequest = {
       origin: {
         latitude: origin.latitude,
         longitude: origin.longitude,
@@ -165,6 +169,15 @@ export function TripPlanner({
       load_weight_lb: weightValue,
 
       checkpoint_interval_miles: interval,
+    };
+
+    onSubmit(request, {
+      origin: origin.label,
+      destination: destination.label,
+      departure_time: request.departure_time,
+      load_weight_lb: request.load_weight_lb,
+      checkpoint_interval_miles: interval,
+      notes: "",
     });
   }
 
@@ -294,6 +307,11 @@ export function TripPlanner({
             {validationError || error}
           </div>
         )}
+
+        <p className="planner-field-note">
+          Successfully analyzed journey plans are automatically
+          saved to your private Journey Vault.
+        </p>
 
         <button
           type="submit"

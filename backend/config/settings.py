@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 
+from corsheaders.defaults import default_headers
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -156,6 +157,7 @@ CORS_ALLOWED_ORIGINS = env_list(
 )
 
 CORS_ALLOW_ALL_ORIGINS = False
+CORS_ALLOW_HEADERS = (*default_headers, "x-journey-owner", "x-journey-share")
 
 CORS_URLS_REGEX = r"^/api/.*$"
 

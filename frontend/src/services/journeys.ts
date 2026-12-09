@@ -1,0 +1,138 @@
+﻿const API_BASE = (
+  import.meta.env.VITE_API_BASE_URL ||
+  "http://127.0.0.1:8000/api/v1"
+).replace(/\/+$/, "");
+
+export interface JourneyInput {
+  origin: string;
+  destination: string;
+  departure_time: string;
+  load_weight_lb: number;
+  checkpoint_interval_miles: number;
+  notes: string;
+}
+
+export interface JourneyPlan extends JourneyInput {
+  id: string;
+  created_at: string;
+  sharing_active: boolean;
+  share_expires_at: string | null;
+}
+
+export interface SharedJourney extends JourneyInput {
+  created_at: string;
+}
+
+export interface ShareResult {
+  token: string;
+  expires_at: string;
+}
+
+export function getOwnerToken(): string {
+  const key = "gotru-journey-owner-v1";
+  const existing = localStorage.getItem(key);
+
+  if (existing && /^[a-f0-9]{64}$/.test(existing)) {
+    return existing;
+  }
+
+  const token = Array.from(
+    crypto.getRandomValues(new Uint8Array(32)),
+    (byte) => byte.toString(16).padStart(2, "0"),
+  ).join("");
+
+  localStorage.setItem(key, token);
+
+  return token;
+}
+
+async function request<T>(
+  endpoint: string,
+  options: RequestInit = {},
+  sharedToken?: string,
+): Promise<T> {
+  const headers = new Headers(options.headers);
+
+  headers.set("Accept", "application/json");
+
+  if (sharedToken !== undefined) {
+    headers.set("X-Journey-Share", sharedToken);
+  } else {
+    headers.set("X-Journey-Owner", getOwnerToken());
+  }
+
+  if (options.body) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  const path = endpoint.replace(/^\/+|\/+$/g, "");
+
+  // Vercel uses slashless rewrites; Django local URLs use slashes.
+  const suffix = API_BASE.startsWith("/") ? "" : "/";
+
+  const response = await fetch(
+    `${API_BASE}/${path}${suffix}`,
+    {
+      ...options,
+      headers,
+      cache: "no-store",
+    },
+  );
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok || !data) {
+    throw new Error(
+      typeof data?.detail === "string"
+        ? data.detail
+        : `Journey request failed (${response.status}).`,
+    );
+  }
+
+  return data as T;
+}
+
+export async function listJourneys() {
+  const data = await request<{ results: JourneyPlan[] }>(
+    "journeys",
+  );
+
+  return data.results;
+}
+
+export function saveJourney(input: JourneyInput) {
+  return request<JourneyPlan>("journeys", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function deleteJourney(id: string) {
+  return request<void>(`journeys/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export function createShare(id: string) {
+  return request<ShareResult>(`journeys/${id}/share`, {
+    method: "POST",
+  });
+}
+
+export function revokeShare(id: string) {
+  return request<void>(`journeys/${id}/share`, {
+    method: "DELETE",
+  });
+}
+
+export function getSharedJourney(token: string) {
+  return request<SharedJourney>(
+    "shared-journey",
+    {},
+    token,
+  );
+}

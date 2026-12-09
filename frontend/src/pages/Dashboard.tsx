@@ -1,4 +1,8 @@
-﻿import { JourneyAlerts } from "../components/weather/JourneyAlerts";
+import { JourneyShareDialog } from "../components/journeys/JourneyShareDialog";
+import type { NavigationSection } from "../components/layout/MobileNavigation";
+import type { JourneyInput } from "../services/journeys";
+import { JourneyVault } from "../components/journeys/JourneyVault";
+import { JourneyAlerts } from "../components/weather/JourneyAlerts";
 import { MobileHeader } from "../components/layout/MobileHeader";
 import { MobileNavigation } from "../components/layout/MobileNavigation";
 
@@ -7,6 +11,8 @@ import { useTripAnalysis } from "../hooks/useTripAnalysis";
 
 import {
   Clock3,
+  History,
+  Share2,
   MapPin,
   Navigation,
   Route,
@@ -40,6 +46,47 @@ export function Dashboard() {
 
   const trip = useTripAnalysis();
 
+  const [navigation, setNavigation] =
+    useState<NavigationSection>("plan");
+
+  const [shareJourneyId, setShareJourneyId] =
+    useState<string | null>(null);
+
+  const [removedJourneyId, setRemovedJourneyId] =
+    useState<string | null>(null);
+
+  const currentJourneyId =
+    trip.savedJourneyId === removedJourneyId
+      ? null
+      : trip.savedJourneyId;
+
+  function navigate(section: NavigationSection) {
+    setNavigation(section);
+
+    window.requestAnimationFrame(() => {
+      const selectors = {
+        map: ".map-panel",
+        routes: "#mobile-route-comparison",
+        risk: ".intelligence-column",
+      };
+
+      if (section === "plan" || section === "history") {
+        window.scrollTo({ top: 0, behavior: "auto" });
+        return;
+      }
+
+      document.querySelector(selectors[section])
+        ?.scrollIntoView({
+          behavior: window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+          ).matches ? "instant" : "smooth",
+          block: "start",
+        });
+    });
+  }
+
+
+
   const handleRouteSelect = useCallback((id: string) => {
     setFocusedCheckpoint(null);
     setSelectedRouteId(id);
@@ -47,12 +94,15 @@ export function Dashboard() {
 
   const analysis = trip.analysis;
 
-  function handleTripSubmit(request: TripRequest) {
+  function handleTripSubmit(
+    request: TripRequest,
+    journey: JourneyInput,
+  ) {
     setFocusedCheckpoint(null);
     setMapRevision((current) => current + 1);
     setSelectedRouteId(null);
     trip.reset();
-    trip.submitTrip(request);
+    trip.submitTrip(request, journey);
   }
 
   const routes = analysis?.routes ?? [];
@@ -76,19 +126,44 @@ export function Dashboard() {
   return (
     <main className="dashboard">
       <MobileHeader />
-      <MobileNavigation />
+      <MobileNavigation
+        active={navigation}
+        onNavigate={navigate}
+      />
       <aside className="navigation-rail">
         <Brand compact />
 
         <div className="rail-divider" />
 
-        <div
-          className="rail-item active"
-          title="Journey planner"
+        <button
+          type="button"
+          className={
+            "rail-item vault-rail-item " +
+            (navigation !== "history" ? "active" : "")
+          }
           aria-label="Journey planner"
+          aria-pressed={navigation !== "history"}
+          title="Journey planner"
+          onClick={() => navigate("plan")}
         >
-          <Navigation size={21} />
-        </div>
+          <Navigation size={22} strokeWidth={1.8} />
+          <span>Plan</span>
+        </button>
+
+        <button
+          type="button"
+          className={
+            "rail-item vault-rail-item " +
+            (navigation === "history" ? "active" : "")
+          }
+          aria-label="Journey history"
+          aria-pressed={navigation === "history"}
+          title="Journey Vault"
+          onClick={() => navigate("history")}
+        >
+          <History size={22} strokeWidth={1.8} />
+          <span>History</span>
+        </button>
 
         <div className="rail-bottom">
           <ShieldCheck size={20} />
@@ -96,6 +171,10 @@ export function Dashboard() {
       </aside>
 
       <div className="dashboard-workspace">
+        <div
+          className="planner-workspace"
+          hidden={navigation === "history"}
+        >
         <div className="dashboard-desktop-heading">
           <Header />
         </div>
@@ -189,10 +268,51 @@ export function Dashboard() {
           />
         </section>
 
+        {analysis && (
+          <section
+            className="current-journey-actions"
+            aria-label="Current journey sharing"
+          >
+            <div>
+              <strong>Current journey</strong>
+
+              <p className="vault-muted" role="status">
+                {trip.saveStatus === "pending"
+                  ? "Saving journey automatically..."
+                  : currentJourneyId
+                    ? "Journey saved automatically."
+                    : trip.saveStatus === "error"
+                      ? "Route analyzed, but automatic saving failed."
+                      : "No saved journey record."}
+              </p>
+
+              {trip.saveError && (
+                <p className="vault-error" role="alert">
+                  {trip.saveError}
+                </p>
+              )}
+            </div>
+
+            <button
+              type="button"
+              className="vault-button current-share-button"
+              disabled={!currentJourneyId}
+              onClick={() => {
+                if (currentJourneyId) {
+                  setShareJourneyId(currentJourneyId);
+                }
+              }}
+            >
+              <Share2 size={18} />
+              Share current journey
+            </button>
+          </section>
+        )}
+
         <div className="dashboard-grid">
           <div className="planner-column">
             <TripPlanner
-              loading={trip.loading}
+              loading={trip.loading || trip.saveStatus === "pending"}
               error={trip.error}
               onSubmit={handleTripSubmit}
             />
@@ -253,6 +373,20 @@ export function Dashboard() {
           </div>
         </div>
 
+        </div>
+
+        {navigation === "history" && (
+          <JourneyVault
+            currentJourneyId={currentJourneyId}
+            onShare={setShareJourneyId}
+            onDeleted={(id) => {
+              if (id === currentJourneyId) {
+                setRemovedJourneyId(id);
+              }
+            }}
+          />
+        )}
+
         <footer className="dashboard-footer">
           <span>
             GOtru | Smarter routes. Safer journeys.
@@ -264,11 +398,13 @@ export function Dashboard() {
           </span>
         </footer>
       </div>
+      {shareJourneyId && (
+        <JourneyShareDialog
+          key={shareJourneyId}
+          journeyId={shareJourneyId}
+          onClose={() => setShareJourneyId(null)}
+        />
+      )}
     </main>
   );
 }
-
-
-
-
-
