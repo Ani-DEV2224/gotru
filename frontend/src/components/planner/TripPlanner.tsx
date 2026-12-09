@@ -1,3 +1,4 @@
+import { useTranslation } from "../../utils/language";
 import { WeightStepper } from "./WeightStepper";
 import { useState } from "react";
 
@@ -49,6 +50,7 @@ export function TripPlanner({
   error = null,
   onSubmit,
 }: TripPlannerProps) {
+  const t = useTranslation();
   const [origin, setOrigin] =
     useState<LocationResult | null>(null);
 
@@ -178,26 +180,26 @@ export function TripPlanner({
         <Navigation size={19} />
 
         <div>
-          <h2>Journey planner</h2>
+          <h2>{t("Journey planner")}</h2>
 
-          <p>Plan a weather-aware journey</p>
+          <p>{t("Plan a weather-aware journey")}</p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit}>
         <LocationAutocomplete
-          label="Origin"
+          label={t("Origin")}
           icon={CircleDot}
-          placeholder="City or address"
+          placeholder={t("City or address")}
           value={origin}
           disabled={loading}
           onChange={setOrigin}
         />
 
         <LocationAutocomplete
-          label="Destination"
+          label={t("Destination")}
           icon={Flag}
-          placeholder="Where to?"
+          placeholder={t("Where to?")}
           value={destination}
           disabled={loading}
           onChange={setDestination}
@@ -205,7 +207,7 @@ export function TripPlanner({
 
         <div className="planner-field">
           <label htmlFor="departure">
-            Departure date & time
+            {t("Departure date & time")}
           </label>
 
           <div className="planner-input">
@@ -224,7 +226,7 @@ export function TripPlanner({
           </div>
 
           <span className="planner-field-note">
-            Timezone:{" "}
+            {t("Timezone:")}{" "}
             {Intl.DateTimeFormat()
               .resolvedOptions().timeZone}
           </span>
@@ -232,7 +234,7 @@ export function TripPlanner({
 
         <div className="planner-field">
           <label htmlFor="cargo-weight">
-            Cargo weight
+            {t("Cargo weight")}
           </label>
 
           <div className="planner-input">
@@ -245,7 +247,7 @@ export function TripPlanner({
               max={200000}
               step="any"
               value={weight}
-              placeholder="Cargo weight"
+              placeholder={t("Cargo weight")}
               disabled={loading}
               required
               onChange={(event) =>
@@ -264,7 +266,7 @@ export function TripPlanner({
 
         <div className="planner-field">
           <label>
-            Checkpoint interval
+            {t("Checkpoint interval")}
           </label>
 
           <div className="interval-options">
@@ -284,7 +286,7 @@ export function TripPlanner({
                 }
               >
                 <span className="interval-number">{value}</span>
-                <span className="interval-unit">miles</span>
+                <span className="interval-unit">{t("miles")}</span>
               </button>
             ))}
           </div>
@@ -295,7 +297,7 @@ export function TripPlanner({
             className="planner-error"
             role="alert"
           >
-            {validationError || error}
+            {t(validationError || error || "")}
           </div>
         )}
 
@@ -311,11 +313,11 @@ export function TripPlanner({
                 size={17}
                 className="spin"
               />
-              Analyzing routes...
+              {t("Analyzing routes...")}
             </>
           ) : (
             <>
-              Analyze routes
+              {t("Analyze routes")}
               <ArrowRight size={17} />
             </>
           )}
@@ -326,16 +328,15 @@ export function TripPlanner({
             className="planner-field-note"
             role="status"
           >
-            Retrieving truck routes and evaluating
-            forecast conditions at each checkpoint.
+            {t("Retrieving truck routes and evaluating forecast conditions at each checkpoint.")}
           </p>
         ) : (
           <p className="planner-field-note">
             {ready
-              ? "Ready to analyze your journey."
+              ? t("Ready to analyze your journey.")
               : !origin || !destination
-                ? "Select both locations from the search results."
-                : "Complete your departure time and cargo weight."}
+                ? t("Select both locations from the search results.")
+                : t("Complete your departure time and cargo weight.")}
           </p>
         )}
       </form>
