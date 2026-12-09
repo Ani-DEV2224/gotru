@@ -1,4 +1,6 @@
-﻿const API_BASE = (
+﻿import { DRIVER_ACCOUNTS, csrfHeaders } from "./driverAccounts";
+
+const API_BASE = (
   import.meta.env.VITE_API_BASE_URL ||
   "http://127.0.0.1:8000/api/v1"
 ).replace(/\/+$/, "");
@@ -15,6 +17,9 @@ export interface JourneyInput {
 export interface JourneyPlan extends JourneyInput {
   id: string;
   created_at: string;
+  status?: "draft" | "active" | "completed" | "cancelled";
+  started_at?: string | null;
+  finished_at?: string | null;
   sharing_active: boolean;
   share_expires_at: string | null;
 }
@@ -57,7 +62,7 @@ async function request<T>(
 
   if (sharedToken !== undefined) {
     headers.set("X-Journey-Share", sharedToken);
-  } else {
+  } else if (!DRIVER_ACCOUNTS) {
     headers.set("X-Journey-Owner", getOwnerToken());
   }
 
@@ -70,10 +75,15 @@ async function request<T>(
   // Vercel uses slashless rewrites; Django local URLs use slashes.
   const suffix = API_BASE.startsWith("/") ? "" : "/";
 
+  if (DRIVER_ACCOUNTS && sharedToken === undefined) {
+    for (const [key, value] of Object.entries(csrfHeaders())) headers.set(key, value);
+  }
+
   const response = await fetch(
-    `${API_BASE}/${path}${suffix}`,
+    DRIVER_ACCOUNTS ? `/api/v1/${path}/` : `${API_BASE}/${path}${suffix}`,
     {
       ...options,
+      credentials: "same-origin",
       headers,
       cache: "no-store",
     },
@@ -135,4 +145,10 @@ export function getSharedJourney(token: string) {
     {},
     token,
   );
+}
+
+export function transitionJourney(id: string, operation: "start" | "complete" | "cancel") {
+  return request<JourneyPlan>(`journeys/${id}/transition`, {
+    method: "POST", body: JSON.stringify({ operation }),
+  });
 }
