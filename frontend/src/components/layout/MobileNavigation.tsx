@@ -11,10 +11,12 @@ export type NavigationSection =
   | "map"
   | "routes"
   | "risk"
-  | "history";
+  | "history"
+  | "profile";
 
 interface Props {
   active: NavigationSection;
+  initials?: string;
   onNavigate: (section: NavigationSection) => void;
 }
 
@@ -28,11 +30,12 @@ const sections = [
 
 export function MobileNavigation({
   active,
+  initials,
   onNavigate,
 }: Props) {
   return (
     <nav
-      className="mobile-navigation"
+      className={`mobile-navigation${initials ? " has-profile" : ""}`}
       aria-label="Journey navigation"
     >
       {sections.map((section) => {
@@ -54,6 +57,7 @@ export function MobileNavigation({
           </button>
         );
       })}
+      {initials && <button type="button" aria-label="Profile" aria-pressed={active === "profile"} className={active === "profile" ? "active" : ""} onClick={() => onNavigate("profile")}><span className="driver-avatar">{initials}</span><span>Profile</span></button>}
     </nav>
   );
 }
