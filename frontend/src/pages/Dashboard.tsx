@@ -1,10 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DriverProfile } from "./DriverProfile";
 import { driverInitials } from "../utils/driverIdentity";
 import { DRIVER_ACCOUNTS, driverRequest, type Driver } from "../services/driverAccounts";
 import { JourneyShareDialog } from "../components/journeys/JourneyShareDialog";
 import type { NavigationSection } from "../components/layout/MobileNavigation";
-import type { JourneyInput } from "../services/journeys";
+import { listJourneys, transitionJourney, type JourneyInput, type JourneyPlan } from "../services/journeys";
 import { JourneyVault } from "../components/journeys/JourneyVault";
 import { JourneyAlerts } from "../components/weather/JourneyAlerts";
 import { MobileHeader } from "../components/layout/MobileHeader";
@@ -53,6 +53,32 @@ export function Dashboard() {
   const [routeFocus, setRouteFocus] = useState(0);
 
   const trip = useTripAnalysis();
+  const queryClient = useQueryClient();
+  const history = useQuery({
+    queryKey: ["journey-vault"], queryFn: listJourneys,
+    enabled: DRIVER_ACCOUNTS, retry: false,
+  });
+  const unfinished = history.data?.find(item => item.status === "active" || item.status === "paused");
+  const [tripNotice, setTripNotice] = useState("");
+  const [transitionBusy, setTransitionBusy] = useState(false);
+
+  async function changeTrip(item: JourneyPlan, operation: Parameters<typeof transitionJourney>[1]) {
+    if (transitionBusy) return;
+    if (operation === "cancel" && !window.confirm("Cancel this trip? It will remain in your journey history.")) return;
+    if (operation === "complete" && !window.confirm("Confirm that you have completed this trip?")) return;
+    setTransitionBusy(true);
+    setTripNotice("");
+    try {
+      const updated = await transitionJourney(item.id, operation);
+      queryClient.setQueryData<JourneyPlan[]>(["journey-vault"], old =>
+        old?.map(record => record.id === updated.id ? updated : record) ?? [updated]);
+      await queryClient.invalidateQueries({ queryKey: ["journey-vault"] });
+    } catch (error) {
+      setTripNotice(error instanceof Error ? error.message : "Unable to update trip.");
+    } finally {
+      setTransitionBusy(false);
+    }
+  }
 
   const [navigation, setNavigation] =
     useState<NavigationSection>("plan");
@@ -67,6 +93,7 @@ export function Dashboard() {
     trip.savedJourneyId === removedJourneyId
       ? null
       : trip.savedJourneyId;
+  const managedTrip = unfinished ?? history.data?.find(item => item.id === currentJourneyId) ?? history.data?.find(item => item.status === "draft");
 
   function navigate(section: NavigationSection) {
     setNavigation(section);
@@ -106,6 +133,11 @@ export function Dashboard() {
     request: TripRequest,
     journey: JourneyInput,
   ) {
+    if (DRIVER_ACCOUNTS && (unfinished || !history.isSuccess || transitionBusy)) {
+      setTripNotice(unfinished?.status === "paused" ? "You have a paused trip. Resume and complete it, or cancel it before planning another trip." : unfinished ? "Complete or cancel your current trip before planning another." : "Unable to verify current trip status. Retry after journey history loads.");
+      return;
+    }
+    setTripNotice("");
     setFocusedCheckpoint(null);
     setMapRevision((current) => current + 1);
     setSelectedRouteId(null);
@@ -196,6 +228,26 @@ export function Dashboard() {
           </p>
         </div>
 
+        {DRIVER_ACCOUNTS && (
+          <section className="dashboard-panel" style={{ padding: 16, marginBottom: 16 }} aria-label="Trip controls">
+            {history.isError && <p role="alert" className="vault-error">{history.error.message} <button className="vault-button" onClick={() => void history.refetch()}>Retry</button></p>}
+            {managedTrip && <>
+              <p className="section-eyebrow">CURRENT TRIP · {managedTrip.status === "active" ? "IN PROGRESS" : (managedTrip.status ?? "draft").toUpperCase()}</p>
+              <h2>{managedTrip.origin} → {managedTrip.destination}</h2>
+              {unfinished && <p className="vault-muted">Complete or cancel this trip before planning another. {unfinished.status === "paused" && "Resume the trip when ready."}</p>}
+              <div className="vault-actions">
+                {managedTrip.status === "draft" && <button type="button" className="vault-button vault-primary" disabled={transitionBusy} onClick={() => void changeTrip(managedTrip, "start")}>Start trip</button>}
+                {managedTrip.status === "active" && <>
+                  <button type="button" className="vault-button" disabled={transitionBusy} onClick={() => void changeTrip(managedTrip, "pause")}>Pause trip</button>
+                  <button type="button" className="vault-button vault-primary" disabled={transitionBusy} onClick={() => void changeTrip(managedTrip, "complete")}>Complete trip</button>
+                </>}
+                {managedTrip.status === "paused" && <button type="button" className="vault-button vault-primary" disabled={transitionBusy} onClick={() => void changeTrip(managedTrip, "resume")}>Resume trip</button>}
+                {["draft", "active", "paused"].includes(managedTrip.status ?? "draft") && <button type="button" className="vault-button vault-danger" disabled={transitionBusy} onClick={() => void changeTrip(managedTrip, "cancel")}>Cancel trip</button>}
+              </div>
+            </>}
+            {tripNotice && <p className="vault-error" role="alert">{tripNotice}</p>}
+          </section>
+        )}
         <section
           className="metrics-grid"
           aria-label="Journey statistics"
@@ -320,7 +372,7 @@ export function Dashboard() {
           <div className="planner-column">
             <TripPlanner
               loading={trip.loading || trip.saveStatus === "pending"}
-              error={trip.error}
+              error={tripNotice || trip.error}
               onSubmit={handleTripSubmit}
             />
 
