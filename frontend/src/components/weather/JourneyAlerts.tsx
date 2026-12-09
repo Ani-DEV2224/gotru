@@ -69,7 +69,7 @@ export function JourneyAlerts({
 
         <div>
           <h2>Journey Safety Alerts</h2>
-          <p>Weather and cargo risk monitoring</p>
+          <p>Forecast-based weather and cargo risk assessment</p>
         </div>
       </div>
 
@@ -80,12 +80,14 @@ export function JourneyAlerts({
           <p>No journey analyzed</p>
 
           <span>
-            Weather alerts will appear after
-            route analysis.
+            Analyze a journey to assess weather at each estimated arrival time and identify hazardous checkpoints.
           </span>
         </div>
       ) : (
         <>
+          <p className="recommendation-disclaimer" role="status">
+            {checkpoints.length} checkpoints assessed on the selected route · {checkpoints.filter((point) => point.risk.level === "low").length} low · {checkpoints.filter((point) => point.risk.level === "moderate").length} moderate · {counts.unknown} unknown
+          </p>
           <div className="alert-counts">
             {[
               {
@@ -253,7 +255,7 @@ export function JourneyAlerts({
 
       <p className="recommendation-disclaimer">
         Based on forecast conditions at estimated
-        checkpoint arrival times.
+        checkpoint arrival times. Re-analyze the journey for updated route safety assessments; this is not continuous live monitoring.
       </p>
     </section>
   );
