@@ -3,10 +3,13 @@ import re
 import secrets
 from datetime import timedelta
 
+from django.conf import settings
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.cache import add_never_cache_headers
 from rest_framework import serializers
-from rest_framework.decorators import api_view, throttle_classes
+from rest_framework.authentication import SessionAuthentication
+from rest_framework.decorators import api_view, authentication_classes, throttle_classes
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 
@@ -28,9 +31,10 @@ class JourneyPlanSerializer(serializers.ModelSerializer):
         fields = (
             "id", "origin", "destination", "departure_time", "load_weight_lb",
             "checkpoint_interval_miles", "notes", "created_at", "sharing_active",
-            "share_expires_at",
+            "share_expires_at", "status", "started_at", "finished_at",
         )
-        read_only_fields = ("id", "created_at", "sharing_active", "share_expires_at")
+        read_only_fields = ("id", "created_at", "sharing_active", "share_expires_at",
+                            "status", "started_at", "finished_at")
 
     def get_sharing_active(self, obj):
         return bool(
@@ -55,6 +59,17 @@ def owner_digest(request):
     return digest(token)
 
 
+def owned_records(request):
+    if settings.GOTRU_DRIVER_ACCOUNTS:
+        if not request.user or not request.user.is_authenticated:
+            return None
+        return JourneyPlan.objects.filter(driver=request.user)
+    owner = owner_digest(request)
+    if owner is None:
+        return None
+    return JourneyPlan.objects.filter(owner_digest=owner, driver__isnull=True)
+
+
 def private_response(data=None, status=200):
     response = Response(data, status=status)
     add_never_cache_headers(response)
@@ -63,12 +78,12 @@ def private_response(data=None, status=200):
 
 
 @api_view(["GET", "POST"])
+@authentication_classes([SessionAuthentication])
 @throttle_classes([VaultThrottle])
 def journeys(request):
-    owner = owner_digest(request)
-    if owner is None:
-        return private_response({"detail": "Owner credential required."}, 401)
-    records = JourneyPlan.objects.filter(owner_digest=owner)
+    records = owned_records(request)
+    if records is None:
+        return private_response({"detail": "Authentication required."}, 401)
     if request.method == "GET":
         return private_response({"results": JourneyPlanSerializer(records[:100], many=True).data})
     serializer = JourneyPlanSerializer(data=request.data)
@@ -76,29 +91,36 @@ def journeys(request):
         return private_response(serializer.errors, 400)
     if records.count() >= 100:
         return private_response({"detail": "Delete an older plan before saving more."}, 409)
-    item = serializer.save(owner_digest=owner)
+    if settings.GOTRU_DRIVER_ACCOUNTS:
+        item = serializer.save(driver=request.user, owner_digest="")
+    else:
+        item = serializer.save(owner_digest=owner_digest(request))
     return private_response(JourneyPlanSerializer(item).data, 201)
 
 
 @api_view(["DELETE"])
+@authentication_classes([SessionAuthentication])
 @throttle_classes([VaultThrottle])
 def journey_delete(request, journey_id):
-    owner = owner_digest(request)
-    if owner is None:
-        return private_response({"detail": "Owner credential required."}, 401)
-    count, _ = JourneyPlan.objects.filter(id=journey_id, owner_digest=owner).delete()
+    records = owned_records(request)
+    if records is None:
+        return private_response({"detail": "Authentication required."}, 401)
+    if records.filter(id=journey_id, status="active").exists():
+        return private_response({"detail": "Complete or cancel this trip first."}, 409)
+    count, _ = records.filter(id=journey_id).exclude(status="active").delete()
     if not count:
         return private_response({"detail": "Journey not found."}, 404)
     return private_response(status=204)
 
 
 @api_view(["POST", "DELETE"])
+@authentication_classes([SessionAuthentication])
 @throttle_classes([VaultThrottle])
 def journey_share(request, journey_id):
-    owner = owner_digest(request)
-    if owner is None:
-        return private_response({"detail": "Owner credential required."}, 401)
-    records = JourneyPlan.objects.filter(id=journey_id, owner_digest=owner)
+    records = owned_records(request)
+    if records is None:
+        return private_response({"detail": "Authentication required."}, 401)
+    records = records.filter(id=journey_id)
     if request.method == "DELETE":
         if not records.update(share_digest=None, share_expires_at=None):
             return private_response({"detail": "Journey not found."}, 404)
@@ -125,3 +147,38 @@ def shared_journey(request):
     for field in ("id", "sharing_active", "share_expires_at"):
         data.pop(field, None)
     return private_response(data)
+
+@api_view(["POST"])
+@authentication_classes([SessionAuthentication])
+@throttle_classes([VaultThrottle])
+def journey_transition(request, journey_id):
+    if not settings.GOTRU_DRIVER_ACCOUNTS:
+        return private_response({"detail": "Trip management is not enabled."}, 404)
+    records = owned_records(request)
+    if records is None:
+        return private_response({"detail": "Authentication required."}, 401)
+    operation = request.data.get("operation")
+    transitions = {"start": ("draft", "active"), "complete": ("active", "completed"),
+                   "cancel": ("active", "cancelled")}
+    if not isinstance(operation, str) or operation not in transitions:
+        return private_response({"detail": "Invalid trip operation."}, 400)
+    previous, target = transitions[operation]
+    try:
+        with transaction.atomic():
+            item = records.select_for_update().filter(id=journey_id).first()
+            if item is None:
+                return private_response({"detail": "Journey not found."}, 404)
+            if item.status != previous:
+                return private_response({"detail": "Invalid trip state."}, 409)
+            now = timezone.now()
+            if operation == "start":
+                if item.departure_time > now:
+                    return private_response({"detail": "Trip departure is in the future."}, 409)
+                item.started_at = now
+            else:
+                item.finished_at = now
+            item.status = target
+            item.save(update_fields=["status", "started_at", "finished_at"])
+    except IntegrityError:
+        return private_response({"detail": "You already have an active trip."}, 409)
+    return private_response(JourneyPlanSerializer(item).data)
