@@ -1,3 +1,4 @@
+import { LanguageSelector } from "../LanguageSelector";
 import { useQuery } from "@tanstack/react-query";
 import {
   CloudSun,
@@ -28,6 +29,7 @@ export function Header() {
       </div>
 
       <div className="header-actions">
+        <LanguageSelector />
         <div className="header-weather">
           <CloudSun size={20} />
           <span>Weather intelligence</span>
