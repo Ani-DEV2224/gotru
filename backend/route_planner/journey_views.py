@@ -111,9 +111,11 @@ def journey_delete(request, journey_id):
     records = owned_records(request)
     if records is None:
         return private_response({"detail": "Authentication required."}, 401)
+    if settings.GOTRU_DRIVER_ACCOUNTS and records.filter(id=journey_id, status="cancelled").exists():
+        return private_response({"detail": "Cancelled trips are retained in your history."}, 409)
     if records.filter(id=journey_id, status__in=["active", "paused"]).exists():
         return private_response({"detail": "Complete or cancel this trip first."}, 409)
-    count, _ = records.filter(id=journey_id).exclude(status__in=["active", "paused"]).delete()
+    count, _ = records.filter(id=journey_id).exclude(status__in=["active", "paused", "cancelled"] if settings.GOTRU_DRIVER_ACCOUNTS else ["active", "paused"]).delete()
     if not count:
         return private_response({"detail": "Journey not found."}, 404)
     return private_response(status=204)
