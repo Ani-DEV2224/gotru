@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import {
   Radio,
+  RefreshCw,
   WifiOff,
   LoaderCircle,
 } from "lucide-react";
@@ -15,9 +16,12 @@ export function MobileHeader() {
     queryKey: ["health"],
     queryFn: ({ signal }) => getHealth(signal),
     refetchInterval: 60000,
+    refetchOnReconnect: true,
+    refetchOnWindowFocus: true,
   });
 
-  const online = health.isSuccess && !health.isError;
+  const online = health.data?.status === "ok" && !health.isError;
+  const checking = health.isFetching;
 
   return (
     <header className="mobile-header">
@@ -28,13 +32,19 @@ export function MobileHeader() {
           className="mobile-brand-logo"
         />
 
-        <div
+        <button
+          type="button"
+          disabled={checking}
+          onClick={() => void health.refetch()}
+          aria-label="Refresh API connection"
+          title="Tap to retry API connection"
+          style={{ cursor: "pointer", font: "inherit" }}
           className={
             "mobile-api-status " +
             (online ? "online" : "offline")
           }
         >
-          {health.isPending ? (
+          {checking ? (
             <LoaderCircle size={14} className="spin" />
           ) : online ? (
             <Radio size={14} />
@@ -43,13 +53,14 @@ export function MobileHeader() {
           )}
 
           <span>
-            {health.isPending
+            {checking
               ? "Connecting"
               : online
                 ? "API online"
                 : "API offline"}
           </span>
-        </div>
+          {!checking && <RefreshCw size={14} aria-hidden="true" />}
+        </button>
       </div>
     </header>
   );
