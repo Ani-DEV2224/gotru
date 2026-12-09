@@ -79,6 +79,7 @@ export async function analyzeTrip(
         Accept: "application/json",
         "Content-Type": "application/json",
         ...csrfHeaders(),
+        ...(DRIVER_ACCOUNTS ? await neonHeaders() : {}),
       },
       body: JSON.stringify(request),
       signal,
