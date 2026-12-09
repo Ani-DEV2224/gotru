@@ -28,6 +28,9 @@ export interface JourneyPlan extends JourneyInput {
 }
 
 export interface SharedJourney extends JourneyInput {
+  status?: JourneyPlan["status"];
+  started_at?: string | null;
+  finished_at?: string | null;
   created_at: string;
 }
 
@@ -102,7 +105,7 @@ async function request<T>(
     throw new Error(
       typeof data?.detail === "string"
         ? data.detail
-        : `Journey request failed (${response.status}).`,
+        : response.status === 403 ? "Sharing or journey access was denied. Refresh GOtru and sign in again." : response.status === 404 ? "Journey not found. Refresh your journey history." : `Journey request failed (${response.status}).`,
     );
   }
 
@@ -133,6 +136,7 @@ export function deleteJourney(id: string) {
 export function createShare(id: string) {
   return request<ShareResult>(`journeys/${id}/share`, {
     method: "POST",
+    body: JSON.stringify({}),
   });
 }
 
