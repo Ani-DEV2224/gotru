@@ -121,20 +121,10 @@ export function Dashboard() {
 
         <div className="rail-divider" />
 
-        <button
-          type="button"
-          className={
-            "rail-item vault-rail-item " +
-            (navigation === "plan" ? "active" : "")
-          }
-          aria-label={t("Journey planner")}
-          aria-pressed={navigation === "plan"}
-          title={t("Journey planner")}
-          onClick={() => navigate("plan")}
-        >
-          <Navigation size={22} strokeWidth={1.8} />
+        <div className="assessment-rail-plan" aria-current="page">
+          <div className="assessment-rail-icon"><Navigation size={22} strokeWidth={1.8} /></div>
           <span>{t("Plan")}</span>
-        </button>
+        </div>
 
         <div className="rail-bottom">
           <ShieldCheck size={20} />
@@ -153,7 +143,7 @@ export function Dashboard() {
           <p className="section-eyebrow">
             {t("Route intelligence platform")}
           </p>
-          <h1>{t("Journey Planner")}</h1>
+          <h1>{t("Route Planner")}</h1>
           <p className="mobile-heading-description">
             {t("Smarter routes. Safer journeys.")}
           </p>
