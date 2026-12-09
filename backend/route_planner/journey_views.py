@@ -14,6 +14,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 
 from .models import JourneyPlan
+from .neon_authentication import NeonAuthentication
 
 
 class VaultThrottle(AnonRateThrottle):
@@ -78,7 +79,7 @@ def private_response(data=None, status=200):
 
 
 @api_view(["GET", "POST"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([NeonAuthentication, SessionAuthentication])
 @throttle_classes([VaultThrottle])
 def journeys(request):
     records = owned_records(request)
@@ -99,7 +100,7 @@ def journeys(request):
 
 
 @api_view(["DELETE"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([NeonAuthentication, SessionAuthentication])
 @throttle_classes([VaultThrottle])
 def journey_delete(request, journey_id):
     records = owned_records(request)
@@ -114,7 +115,7 @@ def journey_delete(request, journey_id):
 
 
 @api_view(["POST", "DELETE"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([NeonAuthentication, SessionAuthentication])
 @throttle_classes([VaultThrottle])
 def journey_share(request, journey_id):
     records = owned_records(request)
@@ -149,7 +150,7 @@ def shared_journey(request):
     return private_response(data)
 
 @api_view(["POST"])
-@authentication_classes([SessionAuthentication])
+@authentication_classes([NeonAuthentication, SessionAuthentication])
 @throttle_classes([VaultThrottle])
 def journey_transition(request, journey_id):
     if not settings.GOTRU_DRIVER_ACCOUNTS:
