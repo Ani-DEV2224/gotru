@@ -155,13 +155,22 @@ export function Dashboard() {
 
   const analysis = trip.analysis;
 
-  function handleTripSubmit(
+  async function handleTripSubmit(
     request: TripRequest,
     journey: JourneyInput,
   ) {
-    if (DRIVER_ACCOUNTS && (unfinished || !history.isSuccess || transitionBusy)) {
-      setTripNotice(unfinished?.status === "paused" ? "You have a paused journey. Resume and complete it, or cancel it before planning another journey." : unfinished ? "Complete or cancel your current journey before planning another." : "Unable to verify current journey status. Retry after journey history loads.");
-      return;
+    if (DRIVER_ACCOUNTS) {
+      if (transitionBusy) { setTripNotice("A journey update is in progress. Please retry."); return; }
+      const latest = await history.refetch();
+      if (latest.isError || !latest.data) {
+        setTripNotice(`Unable to verify current journey status: ${latest.error?.message ?? "Journey history unavailable"}. Retry after the server issue is resolved.`);
+        return;
+      }
+      const existing = latest.data.find(item => item.status === "active" || item.status === "paused");
+      if (existing) {
+        setTripNotice(existing.status === "paused" ? "You have a paused journey. Resume and complete it, or cancel it before planning another journey." : "Complete or cancel your current journey before planning another.");
+        return;
+      }
     }
     setTripNotice("");
     setFocusedCheckpoint(null);
@@ -256,7 +265,7 @@ export function Dashboard() {
 
         {DRIVER_ACCOUNTS && (
           <section className="dashboard-panel" style={{ padding: 16, marginBottom: 16 }} aria-label="Journey controls">
-            {history.isError && <p role="alert" className="vault-error">{history.error.message} <button className="vault-button" onClick={() => void history.refetch()}>Retry</button></p>}
+            {history.isError && <p role="alert" className="vault-error">{history.error.message} <button className="vault-button" onClick={() => { setTripNotice(""); void history.refetch(); }}>Retry</button></p>}
             {managedTrip && <>
               <p className="section-eyebrow">CURRENT JOURNEY · {managedTrip.status === "active" ? "IN PROGRESS" : (managedTrip.status ?? "draft").toUpperCase()}</p>
               <h2>{managedTrip.origin} → {managedTrip.destination}</h2>
@@ -353,7 +362,7 @@ export function Dashboard() {
           />
         </section>
 
-        {(analysis || unfinished) && (
+        {analysis && (
           <section
             className="current-journey-actions"
             aria-label="Current journey sharing"
@@ -378,10 +387,9 @@ export function Dashboard() {
               )}
             </div>
 
-            <button
+            {trip.saveStatus === "success" && currentJourneyId && <button
               type="button"
               className="vault-button current-share-button"
-              disabled={!currentJourneyId}
               onClick={() => {
                 if (currentJourneyId) {
                   setShareJourneyId(currentJourneyId);
@@ -390,7 +398,7 @@ export function Dashboard() {
             >
               <Share2 size={18} />
               Share Journey
-            </button>
+            </button>}
           </section>
         )}
 
