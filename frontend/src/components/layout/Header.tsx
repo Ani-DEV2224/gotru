@@ -1,3 +1,4 @@
+import { useTranslation } from "../../utils/language";
 import { LanguageSelector } from "../LanguageSelector";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -8,6 +9,7 @@ import {
 import { getHealth } from "../../services/api";
 
 export function Header() {
+  const t = useTranslation();
   const { data, isError, isFetching } = useQuery({
     queryKey: ["health"],
     queryFn: ({ signal }) => getHealth(signal),
@@ -22,17 +24,17 @@ export function Header() {
     <header className="dashboard-header">
       <div>
         <p className="section-eyebrow">
-          ROUTE INTELLIGENCE PLATFORM
+          {t("ROUTE INTELLIGENCE PLATFORM")}
         </p>
 
-        <h1>Journey Planner</h1>
+        <h1>{t("Journey Planner")}</h1>
       </div>
 
       <div className="header-actions">
         <LanguageSelector />
         <div className="header-weather">
           <CloudSun size={20} />
-          <span>Weather intelligence</span>
+          <span>{t("Weather intelligence")}</span>
         </div>
 
         <div
@@ -43,10 +45,10 @@ export function Header() {
           <Radio size={15} />
 
           {isFetching
-            ? "Connecting"
+            ? t("Connecting")
             : online
-              ? "API online"
-              : "API offline"}
+              ? t("API online")
+              : t("API offline")}
         </div>
       </div>
     </header>
