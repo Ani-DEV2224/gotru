@@ -35,8 +35,8 @@ export function useTripAnalysis() {
 
     retry: false,
 
-    onSuccess: (_analysis, { journey }) => {
-      savedJourney.mutate(journey);
+    onSuccess: (_analysis, { journey, request }) => {
+      savedJourney.mutate({ ...journey, destination_latitude: request.destination.latitude, destination_longitude: request.destination.longitude });
     },
   });
 
