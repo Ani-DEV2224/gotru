@@ -1,3 +1,4 @@
+import { useTranslation } from "../../utils/language";
 import {
   Route,
   Waypoints,
@@ -22,17 +23,18 @@ export function RouteComparison({
   recommendedRouteId,
   onRouteSelect,
 }: RouteComparisonProps) {
+  const t = useTranslation();
   return (
     <section className="dashboard-panel">
       <div className="panel-title">
         <Waypoints size={19} />
 
         <div>
-          <h2>Route options</h2>
+          <h2>{t("Route options")}</h2>
           <p>
             {routes.length > 0
               ? `${routes.length} alternatives available`
-              : "Compare alternative journeys"}
+              : t("Compare alternative journeys")}
           </p>
         </div>
       </div>
@@ -40,9 +42,9 @@ export function RouteComparison({
       {routes.length === 0 ? (
         <div className="empty-state">
           <Route size={28} strokeWidth={1.3} />
-          <p>No routes analyzed yet</p>
+          <p>{t("No routes analyzed yet")}</p>
           <span>
-            Your route comparisons will appear here.
+            {t("Your route comparisons will appear here.")}
           </span>
         </div>
       ) : (
