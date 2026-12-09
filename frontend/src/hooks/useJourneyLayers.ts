@@ -27,6 +27,7 @@ import {
 } from "../components/map/journeyLayers";
 
 interface JourneyLayerOptions {
+  routeFocus?: number;
   mapRef: RefObject<maplibregl.Map | null>;
   loaded: boolean;
   routes: AnalyzedRoute[];
@@ -43,6 +44,7 @@ export function useJourneyLayers({
   selectedRouteId,
   recommendedRouteId,
   focusedCheckpoint,
+  routeFocus = 0,
   onRouteSelect,
 }: JourneyLayerOptions) {
   useEffect(() => {
@@ -96,7 +98,8 @@ export function useJourneyLayers({
 
     const bounds = new maplibregl.LngLatBounds();
 
-    for (const route of routes) {
+    const selected = routeFocus > 0 ? routes.find((route) => route.id === selectedRouteId) : undefined;
+    for (const route of selected ? [selected] : routes) {
       for (const position of route.geometry.coordinates) {
         bounds.extend([
           position[0],
@@ -112,7 +115,7 @@ export function useJourneyLayers({
         duration: 1000,
       });
     }
-  }, [mapRef, loaded, routes]);
+  }, [mapRef, loaded, routes, routeFocus, selectedRouteId]);
 
   useEffect(() => {
     const map = mapRef.current;
