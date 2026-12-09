@@ -18,7 +18,7 @@ export interface JourneyInput {
 export interface JourneyPlan extends JourneyInput {
   id: string;
   created_at: string;
-  status?: "draft" | "active" | "completed" | "cancelled";
+  status?: "draft" | "active" | "paused" | "completed" | "cancelled";
   started_at?: string | null;
   finished_at?: string | null;
   sharing_active: boolean;
@@ -148,7 +148,7 @@ export function getSharedJourney(token: string) {
   );
 }
 
-export function transitionJourney(id: string, operation: "start" | "complete" | "cancel") {
+export function transitionJourney(id: string, operation: "start" | "pause" | "resume" | "complete" | "cancel") {
   return request<JourneyPlan>(`journeys/${id}/transition`, {
     method: "POST", body: JSON.stringify({ operation }),
   });
