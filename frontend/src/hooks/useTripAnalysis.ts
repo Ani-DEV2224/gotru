@@ -1,68 +1,14 @@
-﻿import {
-  useMutation,
-  useQueryClient,
-} from "@tanstack/react-query";
-
+import { useMutation } from "@tanstack/react-query";
 import { analyzeTrip } from "../services/routes";
-import { saveJourney } from "../services/journeys";
-
-import type { JourneyInput } from "../services/journeys";
 import type { TripRequest } from "../types/routes";
 
-interface AnalysisSubmission {
-  request: TripRequest;
-  journey: JourneyInput;
-}
-
 export function useTripAnalysis() {
-  const queryClient = useQueryClient();
-
-  const savedJourney = useMutation({
-    mutationFn: saveJourney,
-
-    retry: false,
-
-    onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: ["journey-vault"],
-      });
-    },
-  });
-
-  const mutation = useMutation({
-    mutationFn: ({ request }: AnalysisSubmission) =>
-      analyzeTrip(request),
-
-    retry: false,
-
-    onSuccess: (_analysis, { journey }) => {
-      savedJourney.mutate(journey);
-    },
-  });
-
+  const mutation = useMutation({ mutationFn: (request: TripRequest) => analyzeTrip(request), retry: false });
   return {
     analysis: mutation.data ?? null,
-
     loading: mutation.isPending,
-
     error: mutation.error?.message ?? null,
-
-    saveStatus: savedJourney.status,
-
-    saveError: savedJourney.error?.message ?? null,
-
-    savedJourneyId: savedJourney.data?.id ?? null,
-
-    submitTrip: (
-      request: TripRequest,
-      journey: JourneyInput,
-    ) => {
-      mutation.mutate({ request, journey });
-    },
-
-    reset: () => {
-      mutation.reset();
-      savedJourney.reset();
-    },
+    submitTrip: (request: TripRequest) => mutation.mutate(request),
+    reset: mutation.reset,
   };
 }
