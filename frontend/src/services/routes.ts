@@ -1,3 +1,4 @@
+import { DRIVER_ACCOUNTS, csrfHeaders } from "./driverAccounts";
 import type {
   LocationResult,
   TripRequest,
@@ -46,7 +47,7 @@ export async function searchLocations(
   });
 
   const response = await fetch(
-    `${API_BASE_URL}/locations/search/?${params}`,
+    `${DRIVER_ACCOUNTS ? "/api/v1" : API_BASE_URL}/locations/search/?${params}`,
     {
       headers: {
         Accept: "application/json",
@@ -67,12 +68,14 @@ export async function analyzeTrip(
   signal?: AbortSignal,
 ): Promise<RouteAnalysisResponse> {
   const response = await fetch(
-    `${API_BASE_URL}/routes/analyze/`,
+    `${DRIVER_ACCOUNTS ? "/api/v1" : API_BASE_URL}/routes/analyze/`,
     {
       method: "POST",
+      credentials: "same-origin",
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
+        ...csrfHeaders(),
       },
       body: JSON.stringify(request),
       signal,
