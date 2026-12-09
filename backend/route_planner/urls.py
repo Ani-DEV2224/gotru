@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .account_views import account_login, account_logout, account_register, account_session
+from .account_views import account_login, account_logout, account_profile, account_register, account_session
 from .journey_views import journey_delete, journey_share, journey_transition, journeys, shared_journey
 from .views import (
     health_check,
@@ -17,6 +17,7 @@ urlpatterns = [
     path("accounts/register/", account_register),
     path("accounts/login/", account_login),
     path("accounts/logout/", account_logout),
+    path("accounts/profile/", account_profile),
     path("journeys/<uuid:journey_id>/transition/", journey_transition),
     path("journeys/", journeys, name="journeys"),
     path("journeys/<uuid:journey_id>/", journey_delete, name="journey-delete"),
