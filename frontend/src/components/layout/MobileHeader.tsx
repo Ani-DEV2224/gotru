@@ -15,6 +15,8 @@ export function MobileHeader() {
   const health = useQuery({
     queryKey: ["health"],
     queryFn: ({ signal }) => getHealth(signal),
+    retry: false,
+    networkMode: "always",
     refetchInterval: 60000,
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
