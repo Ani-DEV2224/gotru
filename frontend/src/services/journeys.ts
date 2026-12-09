@@ -1,4 +1,5 @@
 ﻿import { DRIVER_ACCOUNTS, csrfHeaders } from "./driverAccounts";
+import { neonHeaders } from "./neonAuth";
 
 const API_BASE = (
   import.meta.env.VITE_API_BASE_URL ||
@@ -76,7 +77,7 @@ async function request<T>(
   const suffix = API_BASE.startsWith("/") ? "" : "/";
 
   if (DRIVER_ACCOUNTS && sharedToken === undefined) {
-    for (const [key, value] of Object.entries(csrfHeaders())) headers.set(key, value);
+    for (const [key, value] of Object.entries({ ...csrfHeaders(), ...await neonHeaders() })) headers.set(key, value);
   }
 
   const response = await fetch(
