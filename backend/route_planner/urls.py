@@ -1,7 +1,19 @@
 from django.urls import path
 
-from .account_views import account_login, account_logout, account_profile, account_register, account_session
-from .journey_views import journey_delete, journey_share, journey_transition, journeys, shared_journey
+from .account_views import (
+    account_login,
+    account_logout,
+    account_profile,
+    account_register,
+    account_session,
+)
+from .journey_views import (
+    journey_delete,
+    journey_share,
+    journey_transition,
+    journeys,
+    shared_journey,
+)
 from .views import (
     health_check,
     location_search,
