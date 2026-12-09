@@ -355,3 +355,5 @@ if GOTRU_DRIVER_ACCOUNTS:
 
 NEON_AUTH_ISSUER = os.getenv("NEON_AUTH_ISSUER", "").strip()
 NEON_AUTH_AUDIENCE = os.getenv("NEON_AUTH_AUDIENCE", "").strip()
+
+NEON_AUTH_JWKS_URL = os.getenv("NEON_AUTH_JWKS_URL", "").strip()
