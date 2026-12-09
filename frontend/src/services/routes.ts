@@ -1,4 +1,5 @@
 import { DRIVER_ACCOUNTS, csrfHeaders } from "./driverAccounts";
+import { neonHeaders } from "./neonAuth";
 import type {
   LocationResult,
   TripRequest,
@@ -51,7 +52,9 @@ export async function searchLocations(
     {
       headers: {
         Accept: "application/json",
+        ...(DRIVER_ACCOUNTS ? await neonHeaders() : {}),
       },
+      credentials: "same-origin",
       signal,
     },
   );
