@@ -1,4 +1,4 @@
-import { useTranslation } from "../utils/language";
+﻿import { useTranslation } from "../utils/language";
 import type { NavigationSection } from "../components/layout/MobileNavigation";
 import { JourneyAlerts } from "../components/weather/JourneyAlerts";
 import { MobileHeader } from "../components/layout/MobileHeader";
@@ -122,8 +122,8 @@ export function Dashboard() {
         <div className="rail-divider" />
 
         <div className="assessment-rail-plan" aria-current="page">
-          <div className="assessment-rail-icon"><Navigation size={22} strokeWidth={1.8} /></div>
-          <span>{t("Plan")}</span>
+          <div className="assessment-rail-plan-icon"><Navigation size={22} strokeWidth={1.8} /></div>
+          <span className="assessment-rail-plan-label">{t("Plan")}</span>
         </div>
 
         <div className="rail-bottom">
@@ -309,3 +309,4 @@ export function Dashboard() {
     </main>
   );
 }
+
