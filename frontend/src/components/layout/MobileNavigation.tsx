@@ -3,15 +3,13 @@
   Map,
   Route,
   ShieldCheck,
-  History,
 } from "lucide-react";
 
 export type NavigationSection =
   | "plan"
   | "map"
   | "routes"
-  | "risk"
-  | "history";
+  | "risk";
 
 interface Props {
   active: NavigationSection;
@@ -23,13 +21,15 @@ const sections = [
   { id: "map", label: "Map", icon: Map },
   { id: "routes", label: "Routes", icon: Route },
   { id: "risk", label: "Risk", icon: ShieldCheck },
-  { id: "history", label: "History", icon: History },
 ] as const;
+
+import { useTranslation } from "../../utils/language";
 
 export function MobileNavigation({
   active,
   onNavigate,
 }: Props) {
+  const t = useTranslation();
   return (
     <nav
       className="mobile-navigation"
@@ -50,7 +50,7 @@ export function MobileNavigation({
               <Icon size={21} strokeWidth={1.8} />
             </span>
 
-            <span>{section.label}</span>
+            <span>{t(section.label)}</span>
           </button>
         );
       })}
