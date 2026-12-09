@@ -29,7 +29,10 @@ class NeonAuthentication(BaseAuthentication):
             raise AuthenticationFailed("Neon authentication is not configured.")
         try:
             token = header[1].decode("ascii")
-            key = signing_keys(issuer.rstrip("/") + "/.well-known/jwks.json")
+            jwks_url = settings.NEON_AUTH_JWKS_URL or issuer.rstrip("/") + "/.well-known/jwks.json"
+            if not jwks_url.startswith("https://"):
+                raise AuthenticationFailed("Invalid signing key configuration.")
+            key = signing_keys(jwks_url)
             claims = jwt.decode(
                 token,
                 key.get_signing_key_from_jwt(token).key,
