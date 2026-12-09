@@ -1,3 +1,5 @@
+import { DriverGate } from "./components/DriverGate";
+import { DRIVER_ACCOUNTS } from "./services/driverAccounts";
 import { LegalPage } from "./pages/LegalPage";
 import { legalDocumentFromHash } from "./utils/legalRoutes";
 import { SharedJourneyPage } from "./pages/SharedJourneyPage";
@@ -64,7 +66,13 @@ function App() {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.35 }}
         >
-          <Dashboard />
+          {DRIVER_ACCOUNTS ? (
+            <DriverGate>
+              <Dashboard />
+            </DriverGate>
+          ) : (
+            <Dashboard />
+          )}
         </motion.div>
       )}
     </AnimatePresence>
