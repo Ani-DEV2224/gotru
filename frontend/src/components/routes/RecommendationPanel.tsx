@@ -1,3 +1,4 @@
+import { useTranslation } from "../../utils/language";
 import {
   ShieldCheck,
   ShieldAlert,
@@ -26,6 +27,7 @@ export function RecommendationPanel({
   routes,
   onSelectRoute,
 }: RecommendationPanelProps) {
+  const t = useTranslation();
   const recommendedRoute = routes.find(
     (route) =>
       route.id === recommendation?.recommended_route_id,
@@ -43,19 +45,18 @@ export function RecommendationPanel({
         <ShieldCheck size={19} />
 
         <div>
-          <h2>Recommendation</h2>
-          <p>Weather-aware route selection</p>
+          <h2>{t("Recommendation")}</h2>
+          <p>{t("Weather-aware route selection")}</p>
         </div>
       </div>
 
       {!recommendation ? (
         <div className="empty-state">
           <ShieldCheck size={32} strokeWidth={1.3} />
-          <p>No recommendation available</p>
+          <p>{t("No recommendation available")}</p>
 
           <span>
-            Routes must be analyzed before a
-            recommendation can be made.
+            {t("Routes must be analyzed before a recommendation can be made.")}
           </span>
         </div>
       ) : recommendedRoute ? (
@@ -112,14 +113,14 @@ export function RecommendationPanel({
               onSelectRoute(recommendedRoute.id)
             }
           >
-            View recommended route
+            {t("View recommended route")}
           </button>
         </div>
       ) : (
         <div className="recommendation-unavailable">
           <ShieldAlert size={30} />
 
-          <strong>No eligible route identified</strong>
+          <strong>{t("No eligible route identified")}</strong>
 
           <p>
             {recommendation.explanation}
