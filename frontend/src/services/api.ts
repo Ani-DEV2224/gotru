@@ -51,11 +51,32 @@ export interface HealthResponse {
   version: string;
 }
 
-export function getHealth(
+export const HEALTH_TIMEOUT_MS = 5000;
+
+export async function getHealth(
   signal?: AbortSignal,
 ): Promise<HealthResponse> {
-  return apiRequest<HealthResponse>("health/", {
-    method: "GET",
-    signal,
-  });
+  const controller = new AbortController();
+  const abort = () => controller.abort(signal?.reason);
+  if (signal?.aborted) abort();
+  else signal?.addEventListener("abort", abort, { once: true });
+
+  const timeout = setTimeout(() => {
+    controller.abort(new DOMException("API connection timed out.", "TimeoutError"));
+  }, HEALTH_TIMEOUT_MS);
+
+  try {
+    const result = await apiRequest<HealthResponse>("health/", {
+      method: "GET",
+      signal: controller.signal,
+      cache: "no-store",
+    });
+    if (result.status !== "ok") {
+      throw new ApiError("Invalid API health response.", 502);
+    }
+    return result;
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener("abort", abort);
+  }
 }

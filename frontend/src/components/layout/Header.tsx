@@ -7,9 +7,11 @@ import {
 import { getHealth } from "../../services/api";
 
 export function Header() {
-  const { data, isError, isPending } = useQuery({
+  const { data, isError, isFetching } = useQuery({
     queryKey: ["health"],
     queryFn: ({ signal }) => getHealth(signal),
+    retry: false,
+    networkMode: "always",
     refetchInterval: 60_000,
   });
 
@@ -38,7 +40,7 @@ export function Header() {
         >
           <Radio size={15} />
 
-          {isPending
+          {isFetching
             ? "Connecting"
             : online
               ? "API online"

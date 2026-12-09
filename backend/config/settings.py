@@ -156,6 +156,11 @@ CORS_ALLOWED_ORIGINS = env_list(
     "http://localhost:5173,http://127.0.0.1:5173",
 )
 
+# Capacitor's bundled Android WebView uses this exact HTTPS origin.
+# Preserve all configured browser origins; do not allow wildcard CORS.
+if "https://localhost" not in CORS_ALLOWED_ORIGINS:
+    CORS_ALLOWED_ORIGINS.append("https://localhost")
+
 CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOW_HEADERS = (*default_headers, "x-journey-owner", "x-journey-share")
 
