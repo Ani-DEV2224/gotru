@@ -6,7 +6,7 @@ import {
 
 import { getHealth } from "../../services/api";
 
-export function Header() {
+export function Header({ name }: { name?: string } = {}) {
   const { data, isError, isFetching } = useQuery({
     queryKey: ["health"],
     queryFn: ({ signal }) => getHealth(signal),
@@ -25,6 +25,7 @@ export function Header() {
         </p>
 
         <h1>Journey Planner</h1>
+        {name && <p>Welcome, {name.split(/\s+/)[0]}.</p>}
       </div>
 
       <div className="header-actions">
