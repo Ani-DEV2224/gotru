@@ -1,6 +1,8 @@
-﻿from django.utils import timezone
+﻿from django.conf import settings
+from django.utils import timezone
 from rest_framework import status
-from rest_framework.decorators import api_view, throttle_classes
+from rest_framework.authentication import SessionAuthentication
+from rest_framework.decorators import api_view, authentication_classes, throttle_classes
 from rest_framework.response import Response
 
 from .domain.geography import Coordinate
@@ -41,8 +43,14 @@ def health_check(request):
 
 
 @api_view(["POST"])
+@authentication_classes([SessionAuthentication])
 @throttle_classes([WeatherHeatmapThrottle])
 def weather_heatmap(request):
+    if settings.GOTRU_DRIVER_ACCOUNTS and not (
+        request.user and request.user.is_authenticated
+    ):
+        return Response({"detail": "Sign in to plan a journey."}, status=401)
+
     serializer = HeatmapRequestSerializer(data=request.data)
 
     serializer.is_valid(raise_exception=True)
@@ -114,8 +122,14 @@ def provider_error_response(exc):
 
 
 @api_view(["GET"])
+@authentication_classes([SessionAuthentication])
 @throttle_classes([LocationSearchThrottle])
 def location_search(request):
+    if settings.GOTRU_DRIVER_ACCOUNTS and not (
+        request.user and request.user.is_authenticated
+    ):
+        return Response({"detail": "Sign in to plan a journey."}, status=401)
+
     serializer = LocationSearchSerializer(data=request.query_params)
 
     serializer.is_valid(raise_exception=True)
@@ -138,8 +152,14 @@ def location_search(request):
 
 
 @api_view(["POST"])
+@authentication_classes([SessionAuthentication])
 @throttle_classes([RouteAnalysisThrottle])
 def route_analysis(request):
+    if settings.GOTRU_DRIVER_ACCOUNTS and not (
+        request.user and request.user.is_authenticated
+    ):
+        return Response({"detail": "Sign in to plan a journey."}, status=401)
+
     serializer = RouteAnalysisSerializer(data=request.data)
 
     serializer.is_valid(raise_exception=True)
