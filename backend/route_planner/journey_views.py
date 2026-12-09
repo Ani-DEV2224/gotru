@@ -4,6 +4,7 @@ import secrets
 from datetime import timedelta
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.cache import add_never_cache_headers
@@ -93,7 +94,11 @@ def journeys(request):
     if records.count() >= 100:
         return private_response({"detail": "Delete an older plan before saving more."}, 409)
     if settings.GOTRU_DRIVER_ACCOUNTS:
-        item = serializer.save(driver=request.user, owner_digest="")
+        with transaction.atomic():
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            if records.filter(status__in=["active", "paused"]).exists():
+                return private_response({"detail": "Finish or cancel your current trip before planning another. Resume a paused trip first."}, 409)
+            item = serializer.save(driver=request.user, owner_digest="")
     else:
         item = serializer.save(owner_digest=owner_digest(request))
     return private_response(JourneyPlanSerializer(item).data, 201)
@@ -106,9 +111,9 @@ def journey_delete(request, journey_id):
     records = owned_records(request)
     if records is None:
         return private_response({"detail": "Authentication required."}, 401)
-    if records.filter(id=journey_id, status="active").exists():
+    if records.filter(id=journey_id, status__in=["active", "paused"]).exists():
         return private_response({"detail": "Complete or cancel this trip first."}, 409)
-    count, _ = records.filter(id=journey_id).exclude(status="active").delete()
+    count, _ = records.filter(id=journey_id).exclude(status__in=["active", "paused"]).delete()
     if not count:
         return private_response({"detail": "Journey not found."}, 404)
     return private_response(status=204)
@@ -159,27 +164,35 @@ def journey_transition(request, journey_id):
     if records is None:
         return private_response({"detail": "Authentication required."}, 401)
     operation = request.data.get("operation")
-    transitions = {"start": ("draft", "active"), "complete": ("active", "completed"),
-                   "cancel": ("active", "cancelled")}
+    transitions = {
+        "start": (("draft",), "active"),
+        "pause": (("active",), "paused"),
+        "resume": (("paused",), "active"),
+        "complete": (("active",), "completed"),
+        "cancel": (("draft", "active", "paused"), "cancelled"),
+    }
     if not isinstance(operation, str) or operation not in transitions:
         return private_response({"detail": "Invalid trip operation."}, 400)
     previous, target = transitions[operation]
     try:
         with transaction.atomic():
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
             item = records.select_for_update().filter(id=journey_id).first()
             if item is None:
                 return private_response({"detail": "Journey not found."}, 404)
-            if item.status != previous:
+            if item.status not in previous:
                 return private_response({"detail": "Invalid trip state."}, 409)
             now = timezone.now()
             if operation == "start":
+                if records.filter(status__in=["active", "paused"]).exclude(pk=item.pk).exists():
+                    return private_response({"detail": "Finish or cancel your current trip before starting another."}, 409)
                 if item.departure_time > now:
                     return private_response({"detail": "Trip departure is in the future."}, 409)
                 item.started_at = now
-            else:
+            elif operation in ("complete", "cancel"):
                 item.finished_at = now
             item.status = target
             item.save(update_fields=["status", "started_at", "finished_at"])
     except IntegrityError:
-        return private_response({"detail": "You already have an active trip."}, 409)
+        return private_response({"detail": "You already have an active or paused trip."}, 409)
     return private_response(JourneyPlanSerializer(item).data)
