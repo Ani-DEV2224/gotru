@@ -1,3 +1,4 @@
+import { LegalPage, legalDocumentFromHash } from "./pages/LegalPage";
 import { SharedJourneyPage } from "./pages/SharedJourneyPage";
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -10,6 +11,7 @@ import "./styles/responsive.css";
 import "./styles/glass.css";
 
 function App() {
+  const [legalDocument, setLegalDocument] = useState(() => legalDocumentFromHash(window.location.hash));
   const [sharedToken, setSharedToken] = useState(
     () => new URLSearchParams(window.location.hash.slice(1))
       .get("journey"),
@@ -17,6 +19,7 @@ function App() {
 
   useEffect(() => {
     function updateSharedToken() {
+      setLegalDocument(legalDocumentFromHash(window.location.hash));
       setSharedToken(
         new URLSearchParams(window.location.hash.slice(1))
           .get("journey"),
@@ -37,6 +40,10 @@ function App() {
     sessionStorage.setItem("gotru-intro-seen", "true");
     setShowIntro(false);
   }, []);
+
+  if (legalDocument) {
+    return <LegalPage document={legalDocument} />;
+  }
 
   if (sharedToken !== null) {
     return <SharedJourneyPage token={sharedToken} />;
