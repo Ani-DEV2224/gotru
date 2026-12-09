@@ -11,6 +11,11 @@ import {
   searchLocations,
 } from "../services/routes";
 
+import { neonHeaders } from "../services/neonAuth";
+
+vi.mock("../services/driverAccounts", () => ({ DRIVER_ACCOUNTS: true, csrfHeaders: () => ({}) }));
+vi.mock("../services/neonAuth", () => ({ neonHeaders: vi.fn(async () => ({ Authorization: "Bearer test-token" })) }));
+
 import type { TripRequest } from "../types/routes";
 
 const request: TripRequest = {
@@ -141,6 +146,8 @@ describe("Journey analysis API", () => {
     expect(String(url)).toContain("/routes/analyze/");
 
     expect(options.method).toBe("POST");
+    expect(options.headers.Authorization).toBe("Bearer test-token");
+    expect(neonHeaders).toHaveBeenCalled();
 
     expect(JSON.parse(options.body)).toEqual(request);
   });
