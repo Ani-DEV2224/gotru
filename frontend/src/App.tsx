@@ -1,4 +1,5 @@
-import { LegalPage, legalDocumentFromHash } from "./pages/LegalPage";
+import { LegalPage } from "./pages/LegalPage";
+import { legalDocumentFromHash } from "./utils/legalRoutes";
 import { SharedJourneyPage } from "./pages/SharedJourneyPage";
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
