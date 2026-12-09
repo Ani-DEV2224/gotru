@@ -1,3 +1,6 @@
+import { DRIVER_ACCOUNTS, csrfHeaders } from "./driverAccounts";
+import { neonHeaders } from "./neonAuth";
+
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL ||
   "http://127.0.0.1:8000/api/v1"
@@ -27,11 +30,15 @@ export async function apiRequest<T>(
     headers.set("Content-Type", "application/json");
   }
 
+  if (DRIVER_ACCOUNTS && normalizedEndpoint !== "health/") {
+    for (const [key, value] of Object.entries({ ...csrfHeaders(), ...await neonHeaders() })) headers.set(key, value);
+  }
   const response = await fetch(
-    `${API_BASE_URL}/${normalizedEndpoint}`,
+    DRIVER_ACCOUNTS ? `/api/v1/${normalizedEndpoint.replace(/\/+$/, "")}/` : `${API_BASE_URL}/${normalizedEndpoint}`,
     {
       ...options,
       headers,
+      credentials: "same-origin",
     },
   );
 
