@@ -106,9 +106,9 @@ def journeys(request):
         with transaction.atomic():
             get_user_model().objects.select_for_update().get(pk=request.user.pk)
             if records.filter(status__in=["active", "paused"]).exists():
-                return private_response({"detail": "Finish or cancel your current trip before planning another. Resume a paused trip first."}, 409)
+                return private_response({"detail": "Finish or cancel your current journey before planning another. Resume a paused journey first."}, 409)
             if serializer.validated_data.get("destination_latitude") is None:
-                return private_response({"detail": "Destination coordinates are required to initialize a trip."}, 400)
+                return private_response({"detail": "Destination coordinates are required to initialize a journey."}, 400)
             item = serializer.save(driver=request.user, owner_digest="", status="active", started_at=timezone.now())
     else:
         item = serializer.save(owner_digest=owner_digest(request))
@@ -125,7 +125,7 @@ def journey_delete(request, journey_id):
     if settings.GOTRU_DRIVER_ACCOUNTS and records.filter(id=journey_id, status="cancelled").exists():
         return private_response({"detail": "Cancelled trips are retained in your history."}, 409)
     if records.filter(id=journey_id, status__in=["active", "paused"]).exists():
-        return private_response({"detail": "Complete or cancel this trip first."}, 409)
+        return private_response({"detail": "Complete or cancel this journey first."}, 409)
     count, _ = records.filter(id=journey_id).exclude(status__in=["active", "paused", "cancelled"] if settings.GOTRU_DRIVER_ACCOUNTS else ["active", "paused"]).delete()
     if not count:
         return private_response({"detail": "Journey not found."}, 404)
@@ -163,7 +163,7 @@ def shared_journey(request):
     if item is None:
         return private_response({"detail": "Shared journey unavailable."}, 404)
     data = dict(JourneyPlanSerializer(item).data)
-    for field in ("id", "sharing_active", "share_expires_at", "destination_latitude", "destination_longitude"):
+    for field in ("id", "sharing_active", "share_expires_at", "destination_latitude", "destination_longitude", "notes"):
         data.pop(field, None)
     return private_response(data)
 
@@ -185,7 +185,7 @@ def journey_transition(request, journey_id):
         "cancel": (("draft", "active", "paused"), "cancelled"),
     }
     if not isinstance(operation, str) or operation not in transitions:
-        return private_response({"detail": "Invalid trip operation."}, 400)
+        return private_response({"detail": "Invalid journey operation."}, 400)
     previous, target = transitions[operation]
     try:
         with transaction.atomic():
@@ -194,11 +194,11 @@ def journey_transition(request, journey_id):
             if item is None:
                 return private_response({"detail": "Journey not found."}, 404)
             if item.status not in previous:
-                return private_response({"detail": "Invalid trip state."}, 409)
+                return private_response({"detail": "Invalid journey state."}, 409)
             now = timezone.now()
             if operation == "start":
                 if records.filter(status__in=["active", "paused"]).exclude(pk=item.pk).exists():
-                    return private_response({"detail": "Finish or cancel your current trip before starting another."}, 409)
+                    return private_response({"detail": "Finish or cancel your current journey before starting another."}, 409)
                 if item.departure_time > now:
                     return private_response({"detail": "Trip departure is in the future."}, 409)
                 item.started_at = now
@@ -231,5 +231,5 @@ def journey_transition(request, journey_id):
             item.status = target
             item.save(update_fields=["status", "started_at", "finished_at"])
     except IntegrityError:
-        return private_response({"detail": "You already have an active or paused trip."}, 409)
+        return private_response({"detail": "You already have an active or paused journey."}, 409)
     return private_response(JourneyPlanSerializer(item).data)
